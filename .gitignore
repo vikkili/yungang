@@ -1,0 +1,5 @@
+# 只把问卷网页和图片放到 GitHub，其余文件（旧版本、说明、Apps Script 等）只留在本机
+/*
+!/.gitignore
+!/index.html
+!/images/

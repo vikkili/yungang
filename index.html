@@ -14,7 +14,7 @@ h1,h2{font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-weight:600;lin
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--lapis);outline-offset:2px}
-.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .top{background:var(--stone);color:var(--stoneink);padding:28px 0 22px}
@@ -39,15 +39,18 @@ textarea{resize:vertical;width:100%}
 .scale{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 .pts{display:flex;gap:6px}
 .scale button{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:8px}
-.scale button.na{min-width:64px;font-size:14px;color:var(--mute);margin-left:6px}
 .scale button[aria-pressed=true]{background:var(--lapis);border-color:var(--lapis);color:var(--bg);font-weight:500}
 .end{font-size:13px;color:var(--mute);white-space:nowrap}
 @media(max-width:560px){
-  .scale{display:grid;grid-template-columns:repeat(5,44px) auto;gap:4px 6px;justify-content:start}
+  .scale{display:grid;grid-template-columns:repeat(5,44px);gap:4px 6px;justify-content:start}
   .pts{display:contents}.pts button{grid-row:1}
   .end.lo{grid-row:2;grid-column:1/4;justify-self:start}.end.hi{grid-row:2;grid-column:3/6;justify-self:end}
-  .scale button.na{grid-row:1;grid-column:6;justify-self:start;margin-left:4px}
 }
+/* 未作答的题：标红 */
+.missq>.q{color:var(--warn)}
+.missq .pts button{border-color:var(--warn)}
+.fam{margin-top:18px}
+.fam .q{font-size:14px;color:var(--mute);margin-bottom:6px}
 
 .card{border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;background:var(--paper)}
 .card h3{margin:0 0 10px;font-size:17px;display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap}
@@ -56,6 +59,13 @@ textarea{resize:vertical;width:100%}
 .cimg img{max-width:100%;max-height:min(68vh,620px);border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
 .cimg img.big{max-height:none;cursor:zoom-out}
 .brow{padding:10px 0;border-top:1px dashed var(--line)}
+/* 宽屏：左边图，右边量表；图片跟随滚动停在视野内 */
+@media(min-width:900px){
+  .cgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
+  .cimg{margin:0;position:sticky;top:16px}
+  .cimg img{max-height:calc(100vh - 120px)}
+  .cbody .brow:first-child{border-top:0;padding-top:0}
+}
 .brow .q{margin-bottom:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
 .chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
@@ -98,6 +108,7 @@ textarea{resize:vertical;width:100%}
       <label class="f"><span id="t-age"></span><select id="f-age"></select></label>
       <label class="f"><span id="t-role"></span><select id="f-role"></select></label>
     </div>
+    <div class="fam" id="fam"><div class="q" id="t-fam"></div><div id="fam-scale"></div></div>
     <div class="err" id="err-info" role="alert"></div>
   </section>
 
@@ -133,25 +144,27 @@ const T={
  zh:{title:'云冈供养人体验专家评分表',sub:'感谢您参与评审。请先逐张查看样例卡片并打分（第一部分），再对整体体验打分（第二部分）。填写内容会自动保存在本机浏览器中，关闭页面后再打开也不会丢失。',
   info:'基本信息',privacy:'您的信息仅研究团队可见，用于整理访谈记录，不会公开。',name:'姓名 *',gender:'性别 *',age:'年龄 *',role:'身份 *',
   genders:['男','女','不便透露'],ages:['30 岁以下','30–39 岁','40–49 岁','50–59 岁','60 岁及以上'],roles:['策展人','研究人员','教育人员','展览工作人员','其他'],
-  partB:'第一部分　样例卡片评分',partBnote:'请逐张查看样例卡片，对每一项陈述打分，并勾选发现的问题。没有看过的卡片可以留空。',
-  partA:'第二部分　总体评分',partAnote:'请对整体体验打分。不了解的可选“不适用”。打 3 分及以下时，请简单写一下原因。',
-  lo:'非常不同意',hi:'非常同意',na:'不适用',card:'卡片',problems:'发现的问题（可多选）',cardnote:'备注（选填）',reason:'原因（选填）',reasonLow:'请简单写一下打低分的原因',
+  fam:'您对云冈供养人的熟悉程度 *',famLo:'完全不熟悉',famHi:'非常熟悉',
+  partB:'第一部分　样例卡片评分',partBnote:'请逐张查看样例卡片，对每一项陈述打分（每项必答），并勾选发现的问题（选填）。',
+  partA:'第二部分　总体评分',partAnote:'请对整体体验打分（每题必答）。打 1 分或 2 分时，请简单写一下原因。',
+  lo:'非常不同意',hi:'非常同意',card:'卡片',problems:'发现的问题（可多选）',cardnote:'备注（选填）',reason:'原因（选填）',reasonLow:'请简单写一下打低分的原因',
   submit:'提交',file:'下载答卷文件',needInfo:'请先填写基本信息：',sending:'正在提交…',
+  missing:n=>`还有 ${n} 题没有打分，已用红色标出，请补全后再提交。`,
   ok:'已提交，谢谢您的参与！如需修改，改完后再点一次“提交”即可。',
   fail:'提交没有成功（可能是网络连不上 Google）。已为您下载答卷文件，请通过微信或邮件发给研究团队。',
-  noEndpoint:'已下载答卷文件，请通过微信或邮件发给研究团队。',downloaded:'答卷文件已下载。',
-  unanswered:n=>`第二部分还有 ${n} 题没有作答。确认提交请再点一次“提交”。`},
+  noEndpoint:'已下载答卷文件，请通过微信或邮件发给研究团队。',downloaded:'答卷文件已下载。'},
  en:{title:'Expert rating sheets: Yungang donor-figure experience',sub:'Thank you for taking part. Please first rate each sample card (Part 1), then rate the experience as a whole (Part 2). Your answers are saved automatically in this browser, so nothing is lost if you close the page.',
   info:'About you',privacy:'Your details are seen only by the research team, to organise interview records. They will not be published.',name:'Name *',gender:'Gender *',age:'Age *',role:'Role *',
   genders:['Male','Female','Prefer not to say'],ages:['Under 30','30–39','40–49','50–59','60 or over'],roles:['Curator','Researcher','Educator','Exhibition staff','Other'],
-  partB:'Part 1 · Sample card ratings',partBnote:'Look at each sample card, rate each statement and mark any problems you notice. Leave cards you did not view empty.',
-  partA:'Part 2 · Overall ratings',partAnote:'Rate the experience as a whole. Choose N/A if a statement is outside your knowledge. Please give a short reason for any score of 3 or below.',
-  lo:'Strongly disagree',hi:'Strongly agree',na:'N/A',card:'Card',problems:'Problems found (choose any)',cardnote:'Notes (optional)',reason:'Reason (optional)',reasonLow:'Please briefly explain the low score',
+  fam:'How familiar are you with the Yungang donor figures? *',famLo:'Not at all familiar',famHi:'Very familiar',
+  partB:'Part 1 · Sample card ratings',partBnote:'Look at each sample card and rate every statement (all required). Marking problems is optional.',
+  partA:'Part 2 · Overall ratings',partAnote:'Rate the experience as a whole (all required). Please give a short reason for any score of 1 or 2.',
+  missing:n=>`${n} rating(s) are still empty and are marked in red. Please complete them before submitting.`,
+  lo:'Strongly disagree',hi:'Strongly agree',card:'Card',problems:'Problems found (choose any)',cardnote:'Notes (optional)',reason:'Reason (optional)',reasonLow:'Please briefly explain the low score',
   submit:'Submit',file:'Download response file',needInfo:'Please complete: ',sending:'Submitting…',
   ok:'Submitted. Thank you! To make changes, edit your answers and click Submit again.',
   fail:'Submission failed (the network may not reach Google). Your response file has been downloaded; please send it to the research team by WeChat or email.',
-  noEndpoint:'Your response file has been downloaded; please send it to the research team by WeChat or email.',downloaded:'Response file downloaded.',
-  unanswered:n=>`${n} item(s) in Part 2 are unanswered. Click Submit again to send anyway.`}
+  noEndpoint:'Your response file has been downloaded; please send it to the research team by WeChat or email.',downloaded:'Response file downloaded.'}
 };
 // 第二部分题目：编号, 中文, 英文
 const A=[
@@ -184,37 +197,46 @@ const CARDS=[
 const KEY='yg-expert-web-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const blank=()=>({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),info:{name:'',gender:'',age:'',role:''},A:Object.fromEntries(A.map(a=>[a[0],{s:null,r:''}])),B:CARDS.map(()=>({s:{B1:null,B2:null,B3:null,B4:null,B5:null},p:[],note:''})),status:'draft'});
-let lang='zh',S,armed=0;
+const blank=()=>({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),info:{name:'',gender:'',age:'',role:'',fam:null},A:Object.fromEntries(A.map(a=>[a[0],{s:null,r:''}])),B:CARDS.map(()=>({s:{B1:null,B2:null,B3:null,B4:null,B5:null},p:[],note:''})),status:'draft'});
+const LOW=2; // 打 1 或 2 分时提示写原因
+let lang='zh',S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.A||!S.B||S.B.length!==CARDS.length||!S.info||!('gender' in S.info))S=blank();
+// 兼容旧草稿：补上熟悉程度，去掉已取消的“不适用”
+if(!('fam' in S.info))S.info.fam=null;
+for(const a of A)if(typeof S.A[a[0]].s!=='number')S.A[a[0]].s=null;
+for(const c of S.B)for(const b of B)if(typeof c.s[b[0]]!=='number')c.s[b[0]]=null;
 try{lang=localStorage.getItem(KEY+'-lang')||'zh'}catch(e){}
 const L=()=>T[lang];
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const say=(m,cls='')=>{const el=$('status');el.textContent=m;el.className='status '+cls};
 
-function scaleHTML(g,val){const t=L();let h='';for(let i=1;i<=5;i++)h+=`<button type="button" data-g="${g}" data-v="${i}" aria-pressed="${val===i}" aria-label="${i}${i===1?' '+t.lo:i===5?' '+t.hi:''}">${i}</button>`;
-  return `<div class="scale"><span class="end lo">${esc(t.lo)}</span><div class="pts">${h}</div><span class="end hi">${esc(t.hi)}</span><button type="button" class="na" data-g="${g}" data-v="na" aria-pressed="${val==='na'}">${esc(t.na)}</button></div>`}
+function scaleHTML(g,val,lo=L().lo,hi=L().hi){let h='';for(let i=1;i<=5;i++)h+=`<button type="button" data-g="${g}" data-v="${i}" aria-pressed="${val===i}" aria-label="${i}${i===1?' '+lo:i===5?' '+hi:''}">${i}</button>`;
+  return `<div class="scale"><span class="end lo">${esc(lo)}</span><div class="pts">${h}</div><span class="end hi">${esc(hi)}</span></div>`}
 const opts=(list,v)=>'<option value=""></option>'+list.map((r,i)=>`<option value="${i}"${String(v)===String(i)?' selected':''}>${esc(r)}</option>`).join('');
 function render(){
   const t=L(),zh=lang==='zh';document.documentElement.lang=zh?'zh-CN':'en';document.title=t.title;
-  for(const k of ['title','sub','info','privacy','name','gender','age','role','partB','partBnote','partA','partAnote'])$('t-'+k).textContent=t[k];
+  for(const k of ['title','sub','info','privacy','name','gender','age','role','fam','partB','partBnote','partA','partAnote'])$('t-'+k).textContent=t[k];
+  $('fam-scale').innerHTML=scaleHTML('fam',S.info.fam,t.famLo,t.famHi);
   $('b-submit').textContent=t.submit;$('b-file').textContent=t.file;
   $('lang-zh').setAttribute('aria-pressed',zh);$('lang-en').setAttribute('aria-pressed',!zh);
   $('f-name').value=S.info.name;$('f-gender').innerHTML=opts(t.genders,S.info.gender);$('f-age').innerHTML=opts(t.ages,S.info.age);$('f-role').innerHTML=opts(t.roles,S.info.role);
-  $('cards').innerHTML=S.B.map((c,ci)=>`<div class="card"><h3>${esc(t.card)} ${ci+1}<span class="cinfo">${esc(CARDS[ci][lang])}</span></h3><figure class="cimg"><img src="images/card0${ci+1}.jpg" alt="${esc(t.card)} ${ci+1}" loading="lazy" data-zoom="1"></figure>`+
+  $('cards').innerHTML=S.B.map((c,ci)=>`<div class="card"><h3>${esc(t.card)} ${ci+1}<span class="cinfo">${esc(CARDS[ci][lang])}</span></h3><div class="cgrid"><figure class="cimg"><img src="images/card0${ci+1}.jpg" alt="${esc(t.card)} ${ci+1}" loading="lazy" data-zoom="1"></figure><div class="cbody">`+
     B.map(b=>`<div class="brow"><div class="q">${esc(A[b[1]][zh?1:2])}</div>${scaleHTML('c'+ci+'-'+b[0],c.s[b[0]])}</div>`).join('')+
     `<div class="note" style="margin:10px 0 0">${esc(t.problems)}</div><div class="chips">${P.map((p,pi)=>`<button type="button" data-pc="${ci}" data-pi="${pi}" aria-pressed="${c.p.includes(pi)}">${esc(p[zh?0:1])}</button>`).join('')}</div>`+
-    `<textarea data-c="${ci}" rows="1" placeholder="${esc(t.cardnote)}" aria-label="${esc(t.cardnote)}">${esc(c.note)}</textarea></div>`).join('');
-  $('items').innerHTML=A.map((a,ai)=>{const v=S.A[a[0]];const low=typeof v.s==='number'&&v.s<=3;
+    `<textarea data-c="${ci}" rows="1" placeholder="${esc(t.cardnote)}" aria-label="${esc(t.cardnote)}">${esc(c.note)}</textarea></div></div></div>`).join('');
+  $('items').innerHTML=A.map((a,ai)=>{const v=S.A[a[0]];const low=typeof v.s==='number'&&v.s<=LOW;
     return `<div class="item${low?' low':''}" id="it-${a[0]}"><div class="q">${ai+1}.　${esc(a[zh?1:2])}</div>${scaleHTML(a[0],v.s)}<div class="why"><textarea data-a="${a[0]}" rows="1" placeholder="${esc(low?t.reasonLow:t.reason)}" aria-label="${esc(t.reason)}">${esc(v.r)}</textarea></div></div>`}).join('');
 }
 function setScore(g,v){
-  const val=v==='na'?'na':Number(v);let cur;
-  if(/^A\d+$/.test(g)){const o=S.A[g];o.s=o.s===val?null:val;cur=o.s;
-    const it=$('it-'+g),low=typeof cur==='number'&&cur<=3;it.classList.toggle('low',low);it.querySelector('textarea').placeholder=low?L().reasonLow:L().reason;
+  const val=Number(v);let cur;
+  if(g==='fam'){S.info.fam=S.info.fam===val?null:val;cur=S.info.fam}
+  else if(/^A\d+$/.test(g)){const o=S.A[g];o.s=o.s===val?null:val;cur=o.s;
+    const it=$('it-'+g),low=typeof cur==='number'&&cur<=LOW;it.classList.toggle('low',low);it.querySelector('textarea').placeholder=low?L().reasonLow:L().reason;
   }else{const m=g.match(/^c(\d+)-(B\d)$/),c=S.B[+m[1]];c.s[m[2]]=c.s[m[2]]===val?null:val;cur=c.s[m[2]]}
-  document.querySelectorAll(`[data-g="${g}"]`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(cur))));
+  const btns=document.querySelectorAll(`[data-g="${g}"]`);
+  btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(cur))));
+  if(cur!=null&&btns[0])btns[0].closest('.missq')?.classList.remove('missq');
   keep();
 }
 document.addEventListener('click',e=>{
@@ -234,12 +256,12 @@ for(const k of ['gender','age','role'])$('f-'+k).addEventListener('change',e=>{S
 for(const l of ['zh','en'])$('lang-'+l).addEventListener('click',()=>{lang=l;try{localStorage.setItem(KEY+'-lang',l)}catch(e){};render();say('')});
 
 /* ---- 整理成表格行（与 Google 表格的列一一对应） ---- */
-const fmt=v=>v==null?'':(v==='na'?'NA':v);
+const fmt=v=>v==null?'':v;
 const pick=(list,v)=>v===''||v==null?'':list[+v];
-const HEAD_A=['id','submitted_at','lang','name','gender','age','role',...A.map(a=>a[0]),...A.map(a=>a[0]+'_reason')];
+const HEAD_A=['id','submitted_at','lang','name','gender','age','role','familiarity',...A.map(a=>a[0]),...A.map(a=>a[0]+'_reason')];
 const HEAD_B=['id','name','card','card_info',...B.map(b=>b[0]),'problems','note'];
 function payload(){const z=T.zh,now=new Date().toISOString();
-  const rowA=[S.id,now,lang,S.info.name,pick(z.genders,S.info.gender),pick(z.ages,S.info.age),pick(z.roles,S.info.role),...A.map(a=>fmt(S.A[a[0]].s)),...A.map(a=>S.A[a[0]].r)];
+  const rowA=[S.id,now,lang,S.info.name,pick(z.genders,S.info.gender),pick(z.ages,S.info.age),pick(z.roles,S.info.role),fmt(S.info.fam),...A.map(a=>fmt(S.A[a[0]].s)),...A.map(a=>S.A[a[0]].r)];
   const rowsB=[];S.B.forEach((c,i)=>{if(!c.note&&!c.p.length&&!Object.values(c.s).some(x=>x!=null))return;
     rowsB.push([S.id,S.info.name,i+1,CARDS[i].zh,...B.map(b=>fmt(c.s[b[0]])),c.p.map(p=>P[p][0]).join('；'),c.note])});
   return {id:S.id,headA:HEAD_A,rowA,headB:HEAD_B,rowsB}}
@@ -251,17 +273,22 @@ function download(p){
   const name=`云冈专家评分_${(S.info.name||'未署名').replace(/[\\/:*?"<>|\s]/g,'')}_${stamp}.csv`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
 }
-function checkInfo(){const t=L(),miss=[];
-  if(!S.info.name){miss.push(t.name);$('f-name').classList.add('miss')}
-  for(const k of ['gender','age','role'])if(S.info[k]===''){miss.push(t[k]);$('f-'+k).classList.add('miss')}
-  if(miss.length){$('err-info').textContent=t.needInfo+miss.map(m=>m.replace(' *','')).join(lang==='zh'?'、':', ');$('t-info').scrollIntoView({behavior:'smooth'});return false}
-  $('err-info').textContent='';return true}
+// 检查必填：基本信息 + 所有量表。没填的标红，滚动到第一个。
+function validate(){const t=L(),miss=[];let first=null;
+  if(!S.info.name){miss.push(t.name);$('f-name').classList.add('miss');first=first||$('f-name')}
+  for(const k of ['gender','age','role'])if(S.info[k]===''){miss.push(t[k]);$('f-'+k).classList.add('miss');first=first||$('f-'+k)}
+  $('err-info').textContent=miss.length?t.needInfo+miss.map(m=>m.replace(' *','')).join(lang==='zh'?'、':', '):'';
+  const groups=[];
+  if(S.info.fam==null)groups.push('fam');
+  S.B.forEach((c,ci)=>B.forEach(b=>{if(c.s[b[0]]==null)groups.push('c'+ci+'-'+b[0])}));
+  A.forEach(a=>{if(S.A[a[0]].s==null)groups.push(a[0])});
+  for(const g of groups){const box=document.querySelector(`[data-g="${g}"]`).closest('.fam,.brow,.item');box.classList.add('missq');first=first||box}
+  if(first){first.scrollIntoView({behavior:'smooth',block:'center'});if(groups.length)say(t.missing(groups.length),'bad');else say('');return false}
+  return true}
 
 async function submit(){
-  const t=L();if(!checkInfo())return;
-  const left=A.filter(a=>S.A[a[0]].s==null).length;
-  if(left&&Date.now()-armed>6000){armed=Date.now();say(t.unanswered(left),'bad');return}
-  armed=0;const p=payload();
+  const t=L();if(!validate())return;
+  const p=payload();
   if(!ENDPOINT){download(p);say(t.noEndpoint,'ok');return}
   const btn=$('b-submit');btn.disabled=true;say(t.sending);
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
@@ -273,7 +300,7 @@ async function submit(){
   finally{clearTimeout(timer);btn.disabled=false}
 }
 $('b-submit').addEventListener('click',submit);
-$('b-file').addEventListener('click',()=>{if(!checkInfo())return;download(payload());say(L().downloaded)});
+$('b-file').addEventListener('click',()=>{if(!validate())return;download(payload());say(L().downloaded)});
 render();
 }
 </script>
