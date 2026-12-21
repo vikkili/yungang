@@ -170,11 +170,11 @@ const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzL0abe8TQVw8oOL_AV48W
 /* ============================== */
 
 const T={
- zh:{title:'云冈供养人体验专家评分表',sub:'感谢您参与评审。请先浏览全部 7 张样例卡片，对这组卡片打分（第一部分），再对整体体验打分（第二部分）。填写内容会自动保存在本机浏览器中，关闭页面后再打开也不会丢失。',
+ zh:{title:'云冈供养人体验专家评分表',sub:'感谢您参与评审。请先浏览全部 6 张样例卡片，对这组卡片打分（第一部分），再对整体体验打分（第二部分）。填写内容会自动保存在本机浏览器中，关闭页面后再打开也不会丢失。',
   info:'基本信息',privacy:'您的信息仅研究团队可见，用于整理访谈记录，不会公开。',name:'姓名 *',gender:'性别 *',age:'年龄 *',role:'身份 *',
   genders:['男','女','不便透露'],ages:['30 岁以下','30–39 岁','40–49 岁','50–59 岁','60 岁及以上'],roles:['策展人','研究人员','教育人员','展览工作人员','其他'],
   fam:'您对云冈供养人的熟悉程度 *',famLo:'完全不熟悉',famHi:'非常熟悉',
-  partB:'第一部分　样例卡片评分',partBnote:'请左右切换，看完全部 7 张样例卡片，再对这组卡片整体打分（每题必答）。打 1 分或 2 分时，请简单写一下原因。',
+  partB:'第一部分　样例卡片评分',partBnote:'请左右切换，看完全部 6 张样例卡片，再对这组卡片整体打分（每题必答）。打 1 分或 2 分时，请简单写一下原因。',
   partA:'第二部分　总体评分',partAnote:'请对整体体验打分（每题必答）。打 1 分或 2 分时，请简单写一下原因。',
   lo:'非常不同意',hi:'非常同意',card:'卡片',zoomHint:'点击图片可放大；点两侧箭头、下方缩略图或左右滑动可切换卡片。',prev:'上一张',next:'下一张',close:'关闭',problems:'在这组卡片中发现的问题（可多选，选填）',cardnote:'对卡片的其他意见（选填）',reason:'原因（选填）',reasonLow:'请简单写一下打低分的原因',
   submit:'提交',file:'下载答卷文件',needInfo:'请先填写基本信息：',sending:'正在提交…',
@@ -182,11 +182,11 @@ const T={
   ok:'已提交，谢谢您的参与！如需修改，改完后再点一次“提交”即可。',
   fail:'提交没有成功（可能是网络连不上 Google）。已为您下载答卷文件，请通过微信或邮件发给研究团队。',
   noEndpoint:'已下载答卷文件，请通过微信或邮件发给研究团队。',downloaded:'答卷文件已下载。'},
- en:{title:'Expert rating sheets: Yungang donor-figure experience',sub:'Thank you for taking part. Please first browse all seven sample cards and rate them as a set (Part 1), then rate the experience as a whole (Part 2). Your answers are saved automatically in this browser, so nothing is lost if you close the page.',
+ en:{title:'Expert rating sheets: Yungang donor-figure experience',sub:'Thank you for taking part. Please first browse all six sample cards and rate them as a set (Part 1), then rate the experience as a whole (Part 2). Your answers are saved automatically in this browser, so nothing is lost if you close the page.',
   info:'About you',privacy:'Your details are seen only by the research team, to organise interview records. They will not be published.',name:'Name *',gender:'Gender *',age:'Age *',role:'Role *',
   genders:['Male','Female','Prefer not to say'],ages:['Under 30','30–39','40–49','50–59','60 or over'],roles:['Curator','Researcher','Educator','Exhibition staff','Other'],
   fam:'How familiar are you with the Yungang donor figures? *',famLo:'Not at all familiar',famHi:'Very familiar',
-  partB:'Part 1 · Sample card ratings',partBnote:'Browse all seven sample cards, then rate the cards as a set (all required). Please give a short reason for any score of 1 or 2.',
+  partB:'Part 1 · Sample card ratings',partBnote:'Browse all six sample cards, then rate the cards as a set (all required). Please give a short reason for any score of 1 or 2.',
   partA:'Part 2 · Overall ratings',partAnote:'Rate the experience as a whole (all required). Please give a short reason for any score of 1 or 2.',
   missing:n=>`${n} rating(s) are still empty and are marked in red. Please complete them before submitting.`,
   lo:'Strongly disagree',hi:'Strongly agree',card:'Card',zoomHint:'Click the image to enlarge. Use the arrows, the thumbnails or swipe to switch cards.',prev:'Previous card',next:'Next card',close:'Close',problems:'Problems found in these cards (choose any, optional)',cardnote:'Other comments on the cards (optional)',reason:'Reason (optional)',reasonLow:'Please briefly explain the low score',
@@ -215,13 +215,12 @@ const A=[
 const P=[['服饰或冠帽与角色或时代不符','Clothing or headwear does not match the role or period'],['手势、姿势或持物没有造像依据','Gesture, posture or held object without a sculptural source'],['面容、年龄或性别与角色不符','Face, age or gender does not fit the role'],['风格偏离云冈石窟造像','Style departs from the Yungang Grottoes sculptures'],['行列顺序或排布与云冈行列不符','Procession order or arrangement does not match Yungang processions'],['发愿文文字或出处有误','Vow wording or source shown incorrectly'],['可能显得对供养人不够尊重','Could seem disrespectful to the donor figures'],['其他','Other']];
 // 样例卡片：图片文件, 中文标注, 英文标注
 const CARDS=[
-{f:'images/card01.jpg',zh:'信女 · 站立合十 · 石刻还原风格',en:'Laywoman · standing, palms joined · stone-carving style'},
-{f:'images/card02.jpg',zh:'信女 · 跪姿合十 · 插画风格',en:'Laywoman · kneeling, palms joined · illustration style'},
-{f:'images/card03.jpg',zh:'禅尼 · 站立合十，持长柄香炉 · 插画风格',en:'Nun · standing, palms joined, holding a long-handled censer · illustration style'},
-{f:'images/card04.jpg',zh:'禅尼 · 站立，持长柄香炉 · 石刻还原风格',en:'Nun · standing, holding a long-handled censer · stone-carving style'},
-{f:'images/card05.jpg',zh:'信士 · 站立拱手 · 插画风格',en:'Layman · standing, hands clasped · illustration style'},
-{f:'images/card06.jpg',zh:'多人行列（4 人）· 信女、禅尼×2、信士围绕香炉，跪姿与站姿 · 插画风格',en:'Procession of four · a laywoman, two nuns and a layman around an incense burner, kneeling and standing · illustration style'},
-{f:'images/card07.jpg',zh:'亲子供养人 · 禅尼跪坐合十，小沙弥尼站立持幡 · 插画风格',en:'Parent and child · nun kneeling with palms joined, novice nun standing with a banner · illustration style'}];
+{f:'images/card01.jpg?v=3',zh:'信女 · 跪姿合十 · 插画风格',en:'Laywoman · kneeling, palms joined · illustration style'},
+{f:'images/card02.jpg?v=3',zh:'信女 · 站立合十 · 石刻还原风格',en:'Laywoman · standing, palms joined · stone-carving style'},
+{f:'images/card03.jpg?v=3',zh:'信士 · 站立，双手拢于袖中 · 插画风格',en:'Layman · standing, hands folded in sleeves · illustration style'},
+{f:'images/card04.jpg?v=3',zh:'禅尼 · 站立，双手拢于胸前 · 石刻还原风格',en:'Nun · standing, hands folded at the chest · stone-carving style'},
+{f:'images/card05.jpg?v=3',zh:'禅尼 · 站立合十，持长柄香炉 · 插画风格',en:'Nun · standing, palms joined, holding a long-handled censer · illustration style'},
+{f:'images/card06.jpg?v=3',zh:'多人行列（4 人）· 中间为香炉，两侧供养人跪、立相间 · 插画风格',en:'Procession of four · incense burner in the centre, donors kneeling and standing on either side · illustration style'}];
 const PART1=5; // 前 5 题放在第一部分，针对这组卡片
 const KEY='yg-expert-web-v1';
 const $=id=>document.getElementById(id);
