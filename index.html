@@ -53,25 +53,31 @@ textarea{resize:vertical;width:100%}
 .fam .q{font-size:14px;color:var(--mute);margin-bottom:6px}
 
 .card{border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;background:var(--paper)}
-.card h3{margin:0 0 10px;font-size:17px;display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap}
-.cinfo{font-weight:400;font-size:14px;color:var(--mute)}
-.cimg{margin:6px 0 12px;text-align:center}
-.cimg img{max-width:100%;max-height:min(68vh,620px);border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
-.cimg figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+/* 卡片轮播 */
+.car-stage{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;height:min(72vh,660px);overflow:hidden;touch-action:pan-y}
+.car-stage img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;user-select:none}
+.car-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);color:#1f1a14;font-size:26px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.car-prev{left:10px}.car-next{right:10px}
+.car-cap{margin:12px 0 2px;font-size:15px}
+.car-cap b{color:var(--lapis);margin-right:8px;font-variant-numeric:tabular-nums}
+.car-hint{font-size:13px;color:var(--mute);margin:0 0 8px}
+.car-thumbs{display:flex;gap:6px;overflow-x:auto;padding:2px}
+.car-thumbs button{flex:0 0 auto;width:54px;height:64px;padding:0;border:2px solid transparent;border-radius:6px;background:var(--bg);overflow:hidden;opacity:.55}
+.car-thumbs button[aria-current=true]{border-color:var(--lapis);opacity:1}
+.car-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 /* 点击图片后的全屏查看 */
 .lb{position:fixed;inset:0;z-index:50;background:rgba(15,12,8,.92);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
 .lb[hidden]{display:none}
 .lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
 .lb button{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#1f1a14;font-size:26px;line-height:1}
-.brow{padding:10px 0;border-top:1px dashed var(--line)}
-/* 宽屏：左边图，右边量表；图片跟随滚动停在视野内 */
+/* 宽屏：左边轮播，右边量表；轮播跟随滚动停在视野内 */
 @media(min-width:900px){
-  .cgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
-  .cimg{margin:0;position:sticky;top:16px}
-  .cimg img{max-height:calc(100vh - 120px)}
-  .cbody .brow:first-child{border-top:0;padding-top:0}
+  .cgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+  .car{position:sticky;top:16px}
+  .car-stage{height:calc(100vh - 190px);max-height:720px}
+  .cbody .item:first-child{border-top:0;padding-top:0}
 }
-.brow .q{margin-bottom:6px}
+@media(max-width:560px){.car-stage{height:62vh}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
 .chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
 .chips button[aria-pressed=true]{background:var(--lapisbg);border-color:var(--lapis);color:var(--lapis)}
@@ -120,13 +126,30 @@ textarea{resize:vertical;width:100%}
   <section class="sec">
     <h2 id="t-partB"></h2>
     <p class="note" id="t-partBnote"></p>
-    <div id="cards"></div>
+    <div class="card"><div class="cgrid">
+      <div class="car" id="car">
+        <div class="car-stage" id="car-stage">
+          <img id="car-img" alt="" data-zoom="1" tabindex="0">
+          <button type="button" class="car-nav car-prev" id="car-prev">‹</button>
+          <button type="button" class="car-nav car-next" id="car-next">›</button>
+        </div>
+        <p class="car-cap" id="car-cap" aria-live="polite"></p>
+        <p class="car-hint" id="car-hint"></p>
+        <div class="car-thumbs" id="car-thumbs"></div>
+      </div>
+      <div class="cbody">
+        <div id="items1"></div>
+        <div class="note" style="margin:14px 0 0" id="t-problems"></div>
+        <div class="chips" id="chips"></div>
+        <textarea id="f-imgnote" rows="2"></textarea>
+      </div>
+    </div></div>
   </section>
 
   <section class="sec">
     <h2 id="t-partA"></h2>
     <p class="note" id="t-partAnote"></p>
-    <div id="items"></div>
+    <div id="items2"></div>
   </section>
 
   <div class="actions">
@@ -147,26 +170,26 @@ const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzL0abe8TQVw8oOL_AV48W
 /* ============================== */
 
 const T={
- zh:{title:'云冈供养人体验专家评分表',sub:'感谢您参与评审。请先逐张查看样例卡片并打分（第一部分），再对整体体验打分（第二部分）。填写内容会自动保存在本机浏览器中，关闭页面后再打开也不会丢失。',
+ zh:{title:'云冈供养人体验专家评分表',sub:'感谢您参与评审。请先浏览全部 7 张样例卡片，对这组卡片打分（第一部分），再对整体体验打分（第二部分）。填写内容会自动保存在本机浏览器中，关闭页面后再打开也不会丢失。',
   info:'基本信息',privacy:'您的信息仅研究团队可见，用于整理访谈记录，不会公开。',name:'姓名 *',gender:'性别 *',age:'年龄 *',role:'身份 *',
   genders:['男','女','不便透露'],ages:['30 岁以下','30–39 岁','40–49 岁','50–59 岁','60 岁及以上'],roles:['策展人','研究人员','教育人员','展览工作人员','其他'],
   fam:'您对云冈供养人的熟悉程度 *',famLo:'完全不熟悉',famHi:'非常熟悉',
-  partB:'第一部分　样例卡片评分',partBnote:'请逐张查看样例卡片，对每一项陈述打分（每项必答），并勾选发现的问题（选填）。',
+  partB:'第一部分　样例卡片评分',partBnote:'请左右切换，看完全部 7 张样例卡片，再对这组卡片整体打分（每题必答）。打 1 分或 2 分时，请简单写一下原因。',
   partA:'第二部分　总体评分',partAnote:'请对整体体验打分（每题必答）。打 1 分或 2 分时，请简单写一下原因。',
-  lo:'非常不同意',hi:'非常同意',card:'卡片',zoomHint:'点击图片可放大查看',close:'关闭',problems:'发现的问题（可多选）',cardnote:'备注（选填）',reason:'原因（选填）',reasonLow:'请简单写一下打低分的原因',
+  lo:'非常不同意',hi:'非常同意',card:'卡片',zoomHint:'点击图片可放大；点两侧箭头、下方缩略图或左右滑动可切换卡片。',prev:'上一张',next:'下一张',close:'关闭',problems:'在这组卡片中发现的问题（可多选，选填）',cardnote:'对卡片的其他意见（选填）',reason:'原因（选填）',reasonLow:'请简单写一下打低分的原因',
   submit:'提交',file:'下载答卷文件',needInfo:'请先填写基本信息：',sending:'正在提交…',
   missing:n=>`还有 ${n} 题没有打分，已用红色标出，请补全后再提交。`,
   ok:'已提交，谢谢您的参与！如需修改，改完后再点一次“提交”即可。',
   fail:'提交没有成功（可能是网络连不上 Google）。已为您下载答卷文件，请通过微信或邮件发给研究团队。',
   noEndpoint:'已下载答卷文件，请通过微信或邮件发给研究团队。',downloaded:'答卷文件已下载。'},
- en:{title:'Expert rating sheets: Yungang donor-figure experience',sub:'Thank you for taking part. Please first rate each sample card (Part 1), then rate the experience as a whole (Part 2). Your answers are saved automatically in this browser, so nothing is lost if you close the page.',
+ en:{title:'Expert rating sheets: Yungang donor-figure experience',sub:'Thank you for taking part. Please first browse all seven sample cards and rate them as a set (Part 1), then rate the experience as a whole (Part 2). Your answers are saved automatically in this browser, so nothing is lost if you close the page.',
   info:'About you',privacy:'Your details are seen only by the research team, to organise interview records. They will not be published.',name:'Name *',gender:'Gender *',age:'Age *',role:'Role *',
   genders:['Male','Female','Prefer not to say'],ages:['Under 30','30–39','40–49','50–59','60 or over'],roles:['Curator','Researcher','Educator','Exhibition staff','Other'],
   fam:'How familiar are you with the Yungang donor figures? *',famLo:'Not at all familiar',famHi:'Very familiar',
-  partB:'Part 1 · Sample card ratings',partBnote:'Look at each sample card and rate every statement (all required). Marking problems is optional.',
+  partB:'Part 1 · Sample card ratings',partBnote:'Browse all seven sample cards, then rate the cards as a set (all required). Please give a short reason for any score of 1 or 2.',
   partA:'Part 2 · Overall ratings',partAnote:'Rate the experience as a whole (all required). Please give a short reason for any score of 1 or 2.',
   missing:n=>`${n} rating(s) are still empty and are marked in red. Please complete them before submitting.`,
-  lo:'Strongly disagree',hi:'Strongly agree',card:'Card',zoomHint:'Click the image to enlarge',close:'Close',problems:'Problems found (choose any)',cardnote:'Notes (optional)',reason:'Reason (optional)',reasonLow:'Please briefly explain the low score',
+  lo:'Strongly disagree',hi:'Strongly agree',card:'Card',zoomHint:'Click the image to enlarge. Use the arrows, the thumbnails or swipe to switch cards.',prev:'Previous card',next:'Next card',close:'Close',problems:'Problems found in these cards (choose any, optional)',cardnote:'Other comments on the cards (optional)',reason:'Reason (optional)',reasonLow:'Please briefly explain the low score',
   submit:'Submit',file:'Download response file',needInfo:'Please complete: ',sending:'Submitting…',
   ok:'Submitted. Thank you! To make changes, edit your answers and click Submit again.',
   fail:'Submission failed (the network may not reach Google). Your response file has been downloaded; please send it to the research team by WeChat or email.',
@@ -189,29 +212,30 @@ const A=[
 ['A13','这个体验适合在博物馆或石窟现场展示','The experience is suitable for display in a museum or at the site.'],
 ['A14','体验清楚区分了有造像依据的内容和 AI 生成的内容','The experience makes clear which elements are based on surviving sculptures and which are generated.'],
 ['A15','我愿意向同行或所在机构推荐这个体验','I would recommend this experience to colleagues or my institution.']];
-// 卡片评分项：编号, 对应第二部分的题（下标）
-const B=[['B1',0],['B2',1],['B3',2],['B4',3],['B5',4]];
 const P=[['服饰或冠帽与角色或时代不符','Clothing or headwear does not match the role or period'],['手势、姿势或持物没有造像依据','Gesture, posture or held object without a sculptural source'],['面容、年龄或性别与角色不符','Face, age or gender does not fit the role'],['风格偏离云冈石窟造像','Style departs from the Yungang Grottoes sculptures'],['行列顺序或排布与云冈行列不符','Procession order or arrangement does not match Yungang processions'],['发愿文文字或出处有误','Vow wording or source shown incorrectly'],['可能显得对供养人不够尊重','Could seem disrespectful to the donor figures'],['其他','Other']];
+// 样例卡片：图片文件, 中文标注, 英文标注
 const CARDS=[
-{sid:'5DVCX1UA',zh:'信女 · 单人 · 托物供养 · 站立参拜 · 推荐发愿文 · 插画',en:'Laywoman · single · offering an object · standing · recommended vow · illustration'},
-{sid:'KMP7X4YQ',zh:'信士 · 单人 · 扶炉礼敬 · 双膝跪地 · 推荐发愿文 · 插画',en:'Layman · single · steadying a censer · kneeling on both knees · recommended vow · illustration'},
-{sid:'NKH00UZM',zh:'禅尼 · 单人 · 托物供养 · 单膝跪地 · 自写或修改的发愿文 · 插画',en:'Nun · single · offering an object · kneeling on one knee · self-written or edited vow · illustration'},
-{sid:'TQH2NA5L',zh:'僧人 · 单人 · 腹前笼手 · 站立参拜 · 推荐发愿文 · 石刻还原',en:'Monk · single · hands folded in sleeves · standing · recommended vow · stone restoration'},
-{sid:'PY6VUA8O',zh:'信士、信女×2、禅尼 · 多人（4 人）· 推荐发愿文 · 插画',en:'Layman, two laywomen and a nun · multi-person (4) · recommended vow · illustration'},
-{sid:'62N59QK4',zh:'信女×2 · 多人（2 人）· 持炉供养、托物供养 · 推荐发愿文 · 石刻还原',en:'Two laywomen · multi-person (2) · holding a censer, offering an object · recommended vow · stone restoration'},
-{sid:'4P8KA5D6',zh:'禅尼、小沙弥尼 · 亲子 · 推荐发愿文 · 插画',en:'Nun and novice nun · parent–child · recommended vow · illustration'}];
+{f:'images/card01.jpg',zh:'信女 · 站立合十 · 石刻还原风格',en:'Laywoman · standing, palms joined · stone-carving style'},
+{f:'images/card02.jpg',zh:'信女 · 跪姿合十 · 插画风格',en:'Laywoman · kneeling, palms joined · illustration style'},
+{f:'images/card03.jpg',zh:'禅尼 · 站立合十，持长柄香炉 · 插画风格',en:'Nun · standing, palms joined, holding a long-handled censer · illustration style'},
+{f:'images/card04.jpg',zh:'禅尼 · 站立，持长柄香炉 · 石刻还原风格',en:'Nun · standing, holding a long-handled censer · stone-carving style'},
+{f:'images/card05.jpg',zh:'信士 · 站立拱手 · 插画风格',en:'Layman · standing, hands clasped · illustration style'},
+{f:'images/card06.jpg',zh:'多人行列（4 人）· 信女、禅尼×2、信士围绕香炉，跪姿与站姿 · 插画风格',en:'Procession of four · a laywoman, two nuns and a layman around an incense burner, kneeling and standing · illustration style'},
+{f:'images/card07.jpg',zh:'亲子供养人 · 禅尼跪坐合十，小沙弥尼站立持幡 · 插画风格',en:'Parent and child · nun kneeling with palms joined, novice nun standing with a banner · illustration style'}];
+const PART1=5; // 前 5 题放在第一部分，针对这组卡片
 const KEY='yg-expert-web-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const blank=()=>({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),info:{name:'',gender:'',age:'',role:'',fam:null},A:Object.fromEntries(A.map(a=>[a[0],{s:null,r:''}])),B:CARDS.map(()=>({s:{B1:null,B2:null,B3:null,B4:null,B5:null},p:[],note:''})),status:'draft'});
+const blank=()=>({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),info:{name:'',gender:'',age:'',role:'',fam:null},A:Object.fromEntries(A.map(a=>[a[0],{s:null,r:''}])),img:{p:[],note:''},status:'draft'});
 const LOW=2; // 打 1 或 2 分时提示写原因
 let lang='zh',S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.A||!S.B||S.B.length!==CARDS.length||!S.info||!('gender' in S.info))S=blank();
+if(!S||!S.A||!S.info||!('gender' in S.info))S=blank();
 // 兼容旧草稿：补上熟悉程度，去掉已取消的“不适用”
 if(!('fam' in S.info))S.info.fam=null;
 for(const a of A)if(typeof S.A[a[0]].s!=='number')S.A[a[0]].s=null;
-for(const c of S.B)for(const b of B)if(typeof c.s[b[0]]!=='number')c.s[b[0]]=null;
+// 旧版逐张卡片评分已取消
+if(!S.img)S.img={p:[],note:''};delete S.B;
 try{lang=localStorage.getItem(KEY+'-lang')||'zh'}catch(e){}
 const L=()=>T[lang];
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -228,38 +252,58 @@ function render(){
   $('b-submit').textContent=t.submit;$('b-file').textContent=t.file;
   $('lang-zh').setAttribute('aria-pressed',zh);$('lang-en').setAttribute('aria-pressed',!zh);
   $('f-name').value=S.info.name;$('f-gender').innerHTML=opts(t.genders,S.info.gender);$('f-age').innerHTML=opts(t.ages,S.info.age);$('f-role').innerHTML=opts(t.roles,S.info.role);
-  $('cards').innerHTML=S.B.map((c,ci)=>`<div class="card"><h3>${esc(t.card)} ${ci+1}<span class="cinfo">${esc(CARDS[ci][lang])}</span></h3><div class="cgrid"><figure class="cimg"><img src="images/card0${ci+1}.jpg" alt="${esc(t.card)} ${ci+1}" loading="lazy" data-zoom="1" tabindex="0"><figcaption>${esc(t.zoomHint)}</figcaption></figure><div class="cbody">`+
-    B.map(b=>`<div class="brow"><div class="q">${esc(A[b[1]][zh?1:2])}</div>${scaleHTML('c'+ci+'-'+b[0],c.s[b[0]])}</div>`).join('')+
-    `<div class="note" style="margin:10px 0 0">${esc(t.problems)}</div><div class="chips">${P.map((p,pi)=>`<button type="button" data-pc="${ci}" data-pi="${pi}" aria-pressed="${c.p.includes(pi)}">${esc(p[zh?0:1])}</button>`).join('')}</div>`+
-    `<textarea data-c="${ci}" rows="1" placeholder="${esc(t.cardnote)}" aria-label="${esc(t.cardnote)}">${esc(c.note)}</textarea></div></div></div>`).join('');
-  $('items').innerHTML=A.map((a,ai)=>{const v=S.A[a[0]];const low=typeof v.s==='number'&&v.s<=LOW;
-    return `<div class="item${low?' low':''}" id="it-${a[0]}"><div class="q">${ai+1}.　${esc(a[zh?1:2])}</div>${scaleHTML(a[0],v.s)}<div class="why"><textarea data-a="${a[0]}" rows="1" placeholder="${esc(low?t.reasonLow:t.reason)}" aria-label="${esc(t.reason)}">${esc(v.r)}</textarea></div></div>`}).join('');
+  const item=(a,ai)=>{const v=S.A[a[0]];const low=typeof v.s==='number'&&v.s<=LOW;
+    return `<div class="item${low?' low':''}" id="it-${a[0]}"><div class="q">${ai+1}.　${esc(a[zh?1:2])}</div>${scaleHTML(a[0],v.s)}<div class="why"><textarea data-a="${a[0]}" rows="1" placeholder="${esc(low?t.reasonLow:t.reason)}" aria-label="${esc(t.reason)}">${esc(v.r)}</textarea></div></div>`};
+  $('items1').innerHTML=A.slice(0,PART1).map((a,ai)=>item(a,ai)).join('');
+  $('items2').innerHTML=A.slice(PART1).map((a,ai)=>item(a,ai+PART1)).join('');
+  $('t-problems').textContent=t.problems;
+  $('chips').innerHTML=P.map((p,pi)=>`<button type="button" data-pi="${pi}" aria-pressed="${S.img.p.includes(pi)}">${esc(p[zh?0:1])}</button>`).join('');
+  const n=$('f-imgnote');n.value=S.img.note;n.placeholder=t.cardnote;n.setAttribute('aria-label',t.cardnote);
+  $('car-prev').setAttribute('aria-label',t.prev);$('car-next').setAttribute('aria-label',t.next);$('car-hint').textContent=t.zoomHint;
+  $('car-thumbs').innerHTML=CARDS.map((c,i)=>`<button type="button" data-ci="${i}" aria-label="${esc(t.card)} ${i+1}"><img src="${c.f}" alt="" loading="lazy"></button>`).join('');
+  go(cur);
 }
+/* ---- 轮播 ---- */
+let cur=0;
+function go(i){cur=(i+CARDS.length)%CARDS.length;const c=CARDS[cur],t=L(),img=$('car-img');
+  img.src=c.f;img.alt=`${t.card} ${cur+1}：${c[lang]}`;
+  $('car-cap').innerHTML=`<b>${cur+1} / ${CARDS.length}</b>${esc(c[lang])}`;
+  document.querySelectorAll('#car-thumbs button').forEach((b,j)=>b.setAttribute('aria-current',String(j===cur)));
+  if(!$('lb').hidden){const big=$('lb').querySelector('img');big.src=c.f;big.alt=img.alt}
+}
+$('car-prev').addEventListener('click',()=>go(cur-1));$('car-next').addEventListener('click',()=>go(cur+1));
+let sx=null;$('car-stage').addEventListener('pointerdown',e=>{sx=e.clientX;swiped=false});
+$('car-stage').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40){go(cur+(dx<0?1:-1));swiped=true}});
+let swiped=false;
+CARDS.forEach(c=>{const im=new Image();im.src=c.f}); // 预先加载，切换时不用等
 function setScore(g,v){
-  const val=Number(v);let cur;
-  if(g==='fam'){S.info.fam=S.info.fam===val?null:val;cur=S.info.fam}
-  else if(/^A\d+$/.test(g)){const o=S.A[g];o.s=o.s===val?null:val;cur=o.s;
-    const it=$('it-'+g),low=typeof cur==='number'&&cur<=LOW;it.classList.toggle('low',low);it.querySelector('textarea').placeholder=low?L().reasonLow:L().reason;
-  }else{const m=g.match(/^c(\d+)-(B\d)$/),c=S.B[+m[1]];c.s[m[2]]=c.s[m[2]]===val?null:val;cur=c.s[m[2]]}
+  const val=Number(v);let cv;
+  if(g==='fam'){S.info.fam=S.info.fam===val?null:val;cv=S.info.fam}
+  else{const o=S.A[g];o.s=o.s===val?null:val;cv=o.s;
+    const it=$('it-'+g),low=typeof cv==='number'&&cv<=LOW;it.classList.toggle('low',low);it.querySelector('textarea').placeholder=low?L().reasonLow:L().reason;
+  }
   const btns=document.querySelectorAll(`[data-g="${g}"]`);
-  btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(cur))));
-  if(cur!=null&&btns[0])btns[0].closest('.missq')?.classList.remove('missq');
+  btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(cv))));
+  if(cv!=null&&btns[0])btns[0].closest('.missq')?.classList.remove('missq');
   keep();
 }
 document.addEventListener('click',e=>{
-  if(e.target.dataset&&e.target.dataset.zoom){openLB(e.target);return}
+  if(e.target.dataset&&e.target.dataset.zoom){if(swiped){swiped=false;return}openLB(e.target);return}
   if(e.target.closest('#lb')){closeLB();return}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.g){setScore(b.dataset.g,b.dataset.v);return}
-  if(b.dataset.pc!==undefined){const c=S.B[+b.dataset.pc],pi=+b.dataset.pi,i=c.p.indexOf(pi);i<0?c.p.push(pi):c.p.splice(i,1);b.setAttribute('aria-pressed',String(i<0));keep()}
+  if(b.dataset.ci!==undefined){go(+b.dataset.ci);return}
+  if(b.dataset.pi!==undefined){const c=S.img,pi=+b.dataset.pi,i=c.p.indexOf(pi);i<0?c.p.push(pi):c.p.splice(i,1);b.setAttribute('aria-pressed',String(i<0));keep()}
 });
 let lbFrom=null;
 function openLB(img){const lb=$('lb'),big=lb.querySelector('img');big.src=img.src;big.alt=img.alt;lbFrom=img;lb.hidden=false;document.body.style.overflow='hidden';$('lb-close').focus()}
 function closeLB(){const lb=$('lb');if(lb.hidden)return;lb.hidden=true;document.body.style.overflow='';lbFrom?.focus()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLB();else if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.zoom){e.preventDefault();openLB(e.target)}});
+document.addEventListener('keydown',e=>{
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&(!$('lb').hidden||e.target.closest?.('#car'))){e.preventDefault();go(cur+(e.key==='ArrowRight'?1:-1));return}
+  if(e.key==='Escape')closeLB();else if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.zoom){e.preventDefault();openLB(e.target)}});
 document.addEventListener('input',e=>{
   const el=e.target;
-  if(el.dataset.c!==undefined)S.B[+el.dataset.c].note=el.value;
+  if(el.id==='f-imgnote')S.img.note=el.value;
   else if(el.dataset.a)S.A[el.dataset.a].r=el.value;
   else if(el.id==='f-name'){S.info.name=el.value.trim();el.classList.remove('miss')}
   else return;keep();
@@ -270,17 +314,16 @@ for(const l of ['zh','en'])$('lang-'+l).addEventListener('click',()=>{lang=l;try
 /* ---- 整理成表格行（与 Google 表格的列一一对应） ---- */
 const fmt=v=>v==null?'':v;
 const pick=(list,v)=>v===''||v==null?'':list[+v];
-const HEAD_A=['id','submitted_at','lang','name','gender','age','role','familiarity',...A.map(a=>a[0]),...A.map(a=>a[0]+'_reason')];
-const HEAD_B=['id','name','card','card_info',...B.map(b=>b[0]),'problems','note'];
+const HEAD_A=['id','submitted_at','lang','name','gender','age','role','familiarity',...A.map(a=>a[0]),...A.map(a=>a[0]+'_reason'),'card_problems','card_note'];
+const HEAD_B=['id']; // 新版不再逐张卡片评分，表B 不再使用
 function payload(){const z=T.zh,now=new Date().toISOString();
-  const rowA=[S.id,now,lang,S.info.name,pick(z.genders,S.info.gender),pick(z.ages,S.info.age),pick(z.roles,S.info.role),fmt(S.info.fam),...A.map(a=>fmt(S.A[a[0]].s)),...A.map(a=>S.A[a[0]].r)];
-  const rowsB=[];S.B.forEach((c,i)=>{if(!c.note&&!c.p.length&&!Object.values(c.s).some(x=>x!=null))return;
-    rowsB.push([S.id,S.info.name,i+1,CARDS[i].zh,...B.map(b=>fmt(c.s[b[0]])),c.p.map(p=>P[p][0]).join('；'),c.note])});
+  const rowA=[S.id,now,lang,S.info.name,pick(z.genders,S.info.gender),pick(z.ages,S.info.age),pick(z.roles,S.info.role),fmt(S.info.fam),...A.map(a=>fmt(S.A[a[0]].s)),...A.map(a=>S.A[a[0]].r),S.img.p.map(p=>P[p][0]).join('；'),S.img.note];
+  const rowsB=[];
   return {id:S.id,headA:HEAD_A,rowA,headB:HEAD_B,rowsB}}
 const cell=v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 const line=r=>r.map(cell).join(',');
 function download(p){
-  const text='﻿'+['表A',line(p.headA),line(p.rowA),'','表B',line(p.headB),...p.rowsB.map(line)].join('\r\n');
+  const text='﻿'+['表A',line(p.headA),line(p.rowA)].join('\r\n');
   const d=new Date(),stamp=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
   const name=`云冈专家评分_${(S.info.name||'未署名').replace(/[\\/:*?"<>|\s]/g,'')}_${stamp}.csv`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
@@ -292,9 +335,8 @@ function validate(){const t=L(),miss=[];let first=null;
   $('err-info').textContent=miss.length?t.needInfo+miss.map(m=>m.replace(' *','')).join(lang==='zh'?'、':', '):'';
   const groups=[];
   if(S.info.fam==null)groups.push('fam');
-  S.B.forEach((c,ci)=>B.forEach(b=>{if(c.s[b[0]]==null)groups.push('c'+ci+'-'+b[0])}));
   A.forEach(a=>{if(S.A[a[0]].s==null)groups.push(a[0])});
-  for(const g of groups){const box=document.querySelector(`[data-g="${g}"]`).closest('.fam,.brow,.item');box.classList.add('missq');first=first||box}
+  for(const g of groups){const box=document.querySelector(`[data-g="${g}"]`).closest('.fam,.item');box.classList.add('missq');first=first||box}
   if(first){first.scrollIntoView({behavior:'smooth',block:'center'});if(groups.length)say(t.missing(groups.length),'bad');else say('');return false}
   return true}
 
