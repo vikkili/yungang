@@ -36,7 +36,8 @@ textarea{resize:vertical;width:100%}
 .miss{border-color:var(--warn)!important}
 
 /* 研究说明与知情同意 */
-.study{max-width:80ch}
+.study{max-width:none}
+.study dd{margin-top:10px}
 .study dl{margin:8px 0 18px}
 .study dt{font-weight:500;margin-top:12px}
 .study dd{margin:2px 0 0;color:var(--ink)}
@@ -236,9 +237,8 @@ const T={
  zh:{title:'云冈供养人体验专家评分表',sub:'请先阅读下方研究说明并确认同意，再开始填写。填写内容会自动保存在本机浏览器中，关闭页面后再打开也不会丢失。',
   studyH:'研究说明',
   study:[
-   ['研究目的','本研究由北京大学信息管理系和北京大学数字人文研究中心的研究团队开展，希望了解博物馆策展人、研究人员等从业者，对“云冈数字供养人体验”的历史文化准确性及适用性的看法。'],
-   ['什么是云冈供养人体验','这是“云冈心愿”系统中的一项互动体验：观众拍一张照片，系统用 AI 识别分析后，为观众匹配并生成一个合适的供养人形象；观众还可以写下自己的发愿文。最后生成一张卡片，上面有观众的供养人形象和观众写的发愿文。'],
-   ['问卷内容','问卷第一部分展示的 6 个“体验生成的供养人形象”，选自系统的用户使用记录，以观众实际得到的卡片呈现。请您浏览这组生成的供养人形象，对其准确性打分。在问卷第二部分，请您对整个云冈供养人体验打分。最后回答几个开放问题。全程约需 10–15 分钟。'],
+   ['','本研究由北京大学信息管理系和北京大学数字人文研究中心的研究团队开展，希望了解博物馆策展人、研究人员等从业者，对“云冈数字供养人体验”的历史文化准确性及适用性的看法。'],
+   ['','问卷第一部分展示的 6 个“体验生成的供养人形象”，选自系统的用户使用记录，以观众实际得到的卡片呈现。请您浏览这组生成的供养人形象，对其准确性打分。在问卷第二部分，请您对整个云冈供养人体验打分。最后回答几个开放问题。全程约需 10–15 分钟。'],
    ['参与说明','本研究已通过伦理审查（批准号：A130042）。参与完全自愿，您可以随时停止填写或退出研究，无需说明理由。评分结果只做汇总报告；如引用您的意见，只使用编号（如 E1），不会出现您的姓名。如有疑问，请联系研究团队。']],
   consent:'我已阅读以上说明，同意参加本研究',consented:'✓ 您已同意参加本研究，请继续填写下方问卷。',
   info:'基本信息',privacy:'参与者编号由研究人员提供。您的信息仅研究团队可见，不会公开。',
@@ -264,9 +264,8 @@ const T={
  en:{title:'Expert rating sheet: Yungang donor-figure experience',sub:'Please read the study information below and give your consent before you begin. Your answers are saved automatically in this browser, so nothing is lost if you close the page.',
   studyH:'About this study',
   study:[
-   ['Purpose','This study is conducted by a research team from the Department of Information Management and the Center for Digital Humanities at Peking University. It seeks the views of curators, researchers and other museum practitioners on the historical and cultural accuracy and the suitability of the Yungang digital donor-figure experience.'],
-   ['What is the Yungang donor-figure experience?','It is an interactive experience in the Yungang Xinyuan (云冈心愿, “Yungang Wishes”) system. A visitor takes a photo; the system uses AI to analyse it, then matches and generates a suitable donor figure for the visitor. The visitor can also write a vow. The result is a card showing the visitor’s donor figure and the vow they wrote.'],
-   ['What this form contains','Part 1 shows six generated donor figures, selected from the system’s user logs and shown as the cards visitors received. Please browse them and rate their accuracy. In Part 2, please rate the Yungang donor-figure experience as a whole. Finally, please answer a few open questions. This takes about 10–15 minutes.'],
+   ['','This study is conducted by a research team from the Department of Information Management and the Center for Digital Humanities at Peking University. It seeks the views of curators, researchers and other museum practitioners on the historical and cultural accuracy and the suitability of the Yungang digital donor-figure experience.'],
+   ['','Part 1 shows six generated donor figures, selected from the system’s user logs and shown as the cards visitors received. Please browse them and rate their accuracy. In Part 2, please rate the Yungang donor-figure experience as a whole. Finally, please answer a few open questions. This takes about 10–15 minutes.'],
    ['Participation','This study has received ethics approval (approval no. A130042). Participation is voluntary; you may stop or withdraw at any time without giving a reason. Ratings will be reported in aggregate, and any quotes will be attributed to codes (e.g., E1), not names. If you have any questions, please contact the research team.']],
   consent:'I have read the information above and consent to take part',consented:'✓ Thank you for your consent. Please continue with the form below.',
   info:'About you',privacy:'Your participant code is given by the researcher. Your details are seen only by the research team and will not be published.',
@@ -372,7 +371,7 @@ function matHTML(kind){const t=L();
 function render(){
   const t=L(),zh=lang==='zh';document.documentElement.lang=zh?'zh-CN':'en';document.title=t.title;
   for(const k of ['title','sub','studyH','info','privacy','code','gender','age','role','years','seen','fam','conf','partB','partBnote','partA','partAnote','openH','openNote','problems'])$('t-'+k).textContent=t[k];
-  $('study').innerHTML=t.study.map(s=>`<dt>${esc(s[0])}</dt><dd>${esc(s[1])}</dd>`).join('');
+  $('study').innerHTML=t.study.map(s=>`${s[0]?`<dt>${esc(s[0])}</dt>`:''}<dd>${esc(s[1])}</dd>`).join('');
   $('b-consent').textContent=t.consent;$('b-consent').hidden=!!S.consent;$('t-consented').textContent=S.consent?t.consented:'';
   $('form').hidden=!S.consent;
   $('fam-scale').innerHTML=scaleHTML('fam',S.info.fam,t.famLo,t.famHi,false);
