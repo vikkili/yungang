@@ -68,6 +68,7 @@ textarea{resize:vertical;width:100%}
 /* 卡片轮播 */
 .car-stage{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;height:min(72vh,660px);overflow:hidden;touch-action:pan-y}
 .car-stage img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;user-select:none}
+.grp>h3{font-size:18px;margin-bottom:14px}
 .car-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);color:#1f1a14;font-size:26px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .car-prev{left:10px}.car-next{right:10px}
 .car-cap{margin:12px 0 2px;font-size:15px}
@@ -99,7 +100,10 @@ textarea{resize:vertical;width:100%}
 .item{padding:16px 0;border-top:1px solid var(--line)}
 .item .q{font-weight:500;margin-bottom:8px}
 .item .why{margin-top:10px}
-.item.low .why textarea{border-color:var(--warn)}
+.item.low .why textarea,.gnote.low textarea{border-color:var(--warn)}
+.gnote{border-top:1px solid var(--line);padding-top:16px}
+.gnote label{display:block;font-weight:500;margin-bottom:8px}
+.gnote.missq label{color:var(--warn)}
 
 /* 第二部分：题目前的材料（发愿文、讲解截图） */
 .mat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin:18px 0 4px}
@@ -172,24 +176,7 @@ textarea{resize:vertical;width:100%}
   <section class="sec">
     <h2 id="t-partB"></h2>
     <p class="note" id="t-partBnote"></p>
-    <div class="card"><div class="cgrid">
-      <div class="car" id="car">
-        <div class="car-stage" id="car-stage">
-          <img id="car-img" alt="" data-zoom="1" tabindex="0">
-          <button type="button" class="car-nav car-prev" id="car-prev">‹</button>
-          <button type="button" class="car-nav car-next" id="car-next">›</button>
-        </div>
-        <p class="car-cap" id="car-cap" aria-live="polite"></p>
-        <p class="car-hint" id="car-hint"></p>
-        <div class="car-thumbs" id="car-thumbs"></div>
-      </div>
-      <div class="cbody">
-        <div id="items1"></div>
-        <p class="chips-q" id="t-problems"></p>
-        <div class="chips" id="chips-img"></div>
-        <textarea id="f-imgnote" rows="2"></textarea>
-      </div>
-    </div></div>
+    <div id="groups"></div>
   </section>
 
   <section class="sec">
@@ -247,11 +234,11 @@ const T={
   seen:'您是通过什么方式了解云冈供养人体验的？（可多选）*',seenList:['在展览现场亲自体验过','在自己的设备上试用过','看过观众使用','只通过本问卷了解'],
   fam:'您对云冈供养人的熟悉程度 *',famLo:'完全不熟悉',famHi:'非常熟悉',
   conf:'您对自己关于云冈供养人知识的把握程度 *',confLo:'完全没有把握',confHi:'非常有把握',
-  partB:'第一部分　体验生成的供养人形象',partBnote:'“云冈新愿”系统会根据观众的照片，用 AI 为其生成定制的供养人形象。本部分展示的 6 个形象选自系统的用户使用记录，以观众实际得到的卡片呈现。请左右切换浏览全部 6 张卡片，再从不同角度对这组形象的历史准确性整体打分。每题必答，无法判断时请选“无法判断”；打 1 分或 2 分时，请写明原因。',
+  partB:'第一部分　体验生成的供养人形象',partBnote:'“云冈新愿”系统会根据观众的照片，用 AI 为其生成定制的供养人形象。本部分展示的 6 个形象选自系统的用户使用记录，以观众实际得到的卡片呈现，按风格分为两组，每组 3 张。请先左右切换看完一组的 3 张卡片，再从不同角度对该组形象的历史准确性整体打分。每题必答，无法判断时请选“无法判断”；打 1 分或 2 分时，请在该组的文本框中写明原因。',
   partA:'第二部分　对云冈供养人体验的整体评价',partAnote:'本部分请您对“云冈新愿”数字供养人体验进行整体评价，涉及角色设置、发愿文、讲解内容和展示适用性等方面。每题必答，无法判断时请选“无法判断”；打 1 分或 2 分时，请写明原因。评分题之后还有几个开放问题。',
   openH:'开放问题',openNote:'请写下您的看法（选填）。',
   lo:'非常不同意',hi:'非常同意',na:'无法判断',card:'形象',zoomHint:'点击图片可放大；点两侧箭头、下方缩略图或左右滑动可切换。',prev:'上一张',next:'下一张',close:'关闭',
-  problems:'在这组形象中发现的问题（可多选，必答；如没有问题，请选“未发现问题”）*',cardnote:'对这组形象的其他意见（选填）',reason:'原因（选填）',reasonLow:'请写明打低分的原因（必填）',
+  grp:['第一组','第二组'],gnote:'请说明打分的原因，或您在这组形象中发现的问题',gopt:'（选填）',greq:'（打了 1 分或 2 分，请写明原因）*',reason:'原因（选填）',reasonLow:'请写明打低分的原因（必填）',
   vowsH:'体验推荐的发愿文',vowsNote:'观众写发愿文时，系统会推荐以下 4 段，并标出出处。',
   shotsH:'体验中的讲解内容示例',shotsNote:'点击图片可放大。',
   shots:['动画讲解：云冈小知识——什么是供养人','动画讲解：服饰讲解（切换角色时）','知识卡片：姿势与造像出处'],
@@ -273,11 +260,11 @@ const T={
   seen:'How have you seen the Yungang donor-figure experience? (choose all that apply) *',seenList:['Used it myself at the exhibition','Tried it on my own device','Watched visitors use it','Only through this form'],
   fam:'How familiar are you with the Yungang donor figures? *',famLo:'Not at all familiar',famHi:'Very familiar',
   conf:'How confident are you in your knowledge of the Yungang donor figures? *',confLo:'Not at all confident',confHi:'Very confident',
-  partB:'Part 1 · Generated donor figures',partBnote:'The Yungang Xinyuan system uses AI to generate a personalised donor figure from each visitor\'s photo. This part shows six generated donor figures selected from the system\'s user logs, each shown as the card the visitor received. Please browse all six cards, then rate the set on its historical accuracy from several angles. All items are required; choose "Can\'t judge" if you cannot judge. Please give a reason for any score of 1 or 2.',
+  partB:'Part 1 · Generated donor figures',partBnote:'The Yungang Xinyuan system uses AI to generate a personalised donor figure from each visitor\'s photo. This part shows six generated donor figures selected from the system\'s user logs, each shown as the card the visitor received. They are grouped by style, three cards per group. Please browse the three cards in a group, then rate that group as a whole on its historical accuracy from several angles. All items are required; choose "Can\'t judge" if you cannot judge. If you give any score of 1 or 2, please explain why in the text box for that group.',
   partA:'Part 2 · The Yungang donor-figure experience as a whole',partAnote:'Please evaluate the Yungang Xinyuan digital donor-figure experience as a whole, covering its roles, vows, explanations and suitability for display. All items are required; choose "Can\'t judge" if you cannot judge. Please give a reason for any score of 1 or 2. A few open questions follow the ratings.',
   openH:'Open questions',openNote:'Please share your views (optional).',
   lo:'Strongly disagree',hi:'Strongly agree',na:'Can\'t judge',card:'Figure',zoomHint:'Click the image to enlarge. Use the arrows, the thumbnails or swipe to switch.',prev:'Previous',next:'Next',close:'Close',
-  problems:'Problems found in these figures (choose all that apply; required — choose "No problems found" if none) *',cardnote:'Other comments on these figures (optional)',reason:'Reason (optional)',reasonLow:'Please explain the low score (required)',
+  grp:['Group 1','Group 2'],gnote:'Please explain your ratings, or note any problems you found in this group',gopt:' (optional)',greq:' (required, as you gave a score of 1 or 2) *',reason:'Reason (optional)',reasonLow:'Please explain the low score (required)',
   vowsH:'Vows recommended by the experience',vowsNote:'When visitors write a vow, the system suggests the following four, with their sources (shown in Chinese, as in the experience).',
   shotsH:'Examples of explanations in the experience',shotsNote:'Click an image to enlarge.',
   shots:['Animated explanation: Yungang facts — what is a donor figure?','Animated explanation: clothing notes (when switching roles)','Knowledge card: posture and sculptural source'],
@@ -289,13 +276,17 @@ const T={
 };
 /* 评分题：编号, 中文, 英文；pre 表示题目前要展示的材料 */
 const A=[
-// 第一部分：针对这组生成的供养人形象
-['A1','服饰、冠帽与云冈北魏供养人造像相符','The clothing and headwear match those of Yungang donor figures.'],
-['A2','手势、姿势和持物都有造像依据','The gestures, postures and held objects are supported by surviving sculptures.'],
-['A3a','插画风格的形象（第 1、4、6 张）虽以绘画表现，整体造型仍符合云冈供养人造像的形制','The illustration-style figures (1, 4 and 6), although drawn, are faithful in overall form to Yungang donor sculptures.'],
-['A3b','石刻还原风格的形象（第 2、3、5 张）符合云冈石窟造像的风格','The stone-carving-style figures (2, 3 and 5) are consistent with the style of the Yungang Grottoes sculptures.'],
-['A4','图像中没有明显的时代错误，也没有张冠李戴（如把其他角色或别处造像的服饰、持物用在这里）','The image contains no obvious anachronisms or misplaced elements (e.g., clothing or held objects that belong to another role or to sculptures elsewhere).'],
-['A5','图像对供养人及其历史文化语境是尊重的','The image treats donor figures and their historical and cultural context with respect.'],
+// 第一部分：S = 石刻还原风格组，I = 插画风格组；两组除第 3 题外题目相同
+['S1','服饰、冠帽与云冈北魏供养人造像相符','The clothing and headwear match those of Yungang donor figures.'],
+['S2','手势、姿势和持物都有造像依据','The gestures, postures and held objects are supported by surviving sculptures.'],
+['S3','整体风格符合云冈石窟造像的风格','The overall style is consistent with that of the Yungang Grottoes sculptures.'],
+['S4','图像中没有明显的时代错误，也没有张冠李戴（如把其他角色或别处造像的服饰、持物用在这里）','The images contain no obvious anachronisms or misplaced elements (e.g., clothing or held objects that belong to another role or to sculptures elsewhere).'],
+['S5','图像对供养人及其历史文化语境是尊重的','The images treat donor figures and their historical and cultural context with respect.'],
+['I1','服饰、冠帽与云冈北魏供养人造像相符','The clothing and headwear match those of Yungang donor figures.'],
+['I2','手势、姿势和持物都有造像依据','The gestures, postures and held objects are supported by surviving sculptures.'],
+['I3','虽以绘画表现，整体造型仍符合云冈供养人造像的形制','Although drawn, the figures are faithful in overall form to Yungang donor sculptures.'],
+['I4','图像中没有明显的时代错误，也没有张冠李戴（如把其他角色或别处造像的服饰、持物用在这里）','The images contain no obvious anachronisms or misplaced elements (e.g., clothing or held objects that belong to another role or to sculptures elsewhere).'],
+['I5','图像对供养人及其历史文化语境是尊重的','The images treat donor figures and their historical and cultural context with respect.'],
 // 第二部分：针对整个体验
 ['A6','体验提供的角色（信女、信士、禅尼、僧人，以及儿童角色小沙弥、小沙弥尼）是对供养人身份的合理概括','The available roles (laywoman, layman, nun and monk, plus novice monk and novice nun for children) are a reasonable representation of donor identities.'],
 ['A7','以供养人身份参与，有助于观众理解供奉与发愿的实践','Taking the role of a donor helps visitors understand the practice of making offerings and vows.'],
@@ -311,15 +302,13 @@ const A=[
 ['A17','以观众照片为依据生成供养人形象，这一做法与历史准确性并不冲突','Basing the donor figure on the visitor\'s photo is compatible with historical accuracy.'],
 ['A18','我愿意向同行推荐云冈供养人体验','I would recommend the Yungang donor-figure experience to colleagues.'],
 ['A19','我愿意向所在机构推荐云冈供养人体验','I would recommend the Yungang donor-figure experience to my institution.']];
-const PART1=6; // 前 6 题放在第一部分，针对这组生成的供养人形象
+const PART1=10; // 前 10 题是第一部分（两组各 5 题），其余是第二部分
 // 开放问题
 const O=[
 ['O1','您认为云冈供养人体验最突出的优点是什么？','What is the strongest aspect of the experience?'],
 ['O2','您对它的准确性或呈现方式有什么担忧（如有）？','What concerns, if any, do you have about its accuracy or presentation?'],
 ['O3','在其他场馆展出之前，您会改哪些地方？','What would you change before it is shown at other venues?']];
-// 第一部分问题清单；最后一项“未发现问题”与其他选项互斥
-const P=[['服饰或冠帽与角色或时代不符','Clothing or headwear does not match the role or period'],['手势、姿势或持物没有造像依据','Gesture, posture or held object without a sculptural source'],['面容、年龄或性别与角色不符','Face, age or gender does not fit the role'],['风格偏离云冈石窟造像','Style departs from the Yungang Grottoes sculptures'],['行列顺序或排布与云冈行列不符','Procession order or arrangement does not match Yungang processions'],['可能显得对供养人不够尊重','Could seem disrespectful to the donor figures'],['其他','Other'],['未发现问题','No problems found']];
-const P_NONE=P.length-1, SEEN_ONLY=3; // 互斥选项
+const SEEN_ONLY=3; // “只通过本问卷了解”与其他选项互斥
 // 推荐发愿文（原文展示，中英文版相同）
 const VOWS=[
 ['道心日隆','愿同愿诸人，从今已往，道心日隆，戒行清洁，明鉴实相，慧日常明。愿生生之处，常遇善知识，以法相亲，进止俱游，修诸善行，同登正觉。','《太和七年邑义信士女等五十四人造像记》'],
@@ -329,19 +318,23 @@ const VOWS=[
 const SHOTS=['images/ui1.jpg','images/ui2.jpg?v=2','images/ui3.jpg'];
 // 体验生成的供养人形象（以卡片呈现）：图片文件, 中文标注, 英文标注
 const CARDS=[
-{f:'images/card01.jpg?v=4',zh:'信女 · 双膝跪地，腹前合十 · 插画风格',en:'Laywoman · kneeling, palms joined · illustration style'},
-{f:'images/card02.jpg?v=4',zh:'信士 · 站立参拜，腹前拢手 · 石刻还原风格',en:'Layman · standing in worship, hands folded at the abdomen · stone-carving style'},
-{f:'images/card03.jpg?v=4',zh:'禅尼 · 站立参拜，手托香炉 · 石刻还原风格',en:'Nun · standing in worship, holding an incense burner · stone-carving style'},
-{f:'images/card04.jpg?v=4',zh:'僧人 · 站立参拜，腹前合十 · 插画风格',en:'Monk · standing in worship, palms joined · illustration style'},
-{f:'images/card05.jpg?v=5',zh:'亲子（2 人）· 禅尼与小沙弥尼 · 石刻还原风格',en:'Parent and child · a nun and a novice nun · stone-carving style'},
-{f:'images/card06.jpg?v=4',zh:'多人行列（4 人）· 博山炉居中，僧尼紧挨博山炉；博山炉左侧为僧人、信士，右侧为禅尼、信女 · 插画风格',en:'Procession of four · boshan incense burner at the centre, monastics next to it; a monk and a layman on the burner\'s left, a nun and a laywoman on its right · illustration style'}];
+{f:'images/card01.jpg?v=6',zh:'信女 · 双膝跪地，腹前合十 · 插画风格',en:'Laywoman · kneeling, palms joined · illustration style'},
+{f:'images/card02.jpg?v=6',zh:'信士 · 站立参拜，腹前拢手 · 石刻还原风格',en:'Layman · standing in worship, hands folded at the abdomen · stone-carving style'},
+{f:'images/card03.jpg?v=6',zh:'禅尼 · 站立参拜，手托香炉 · 石刻还原风格',en:'Nun · standing in worship, holding an incense burner · stone-carving style'},
+{f:'images/card04.jpg?v=6',zh:'僧人 · 站立参拜，腹前合十 · 插画风格',en:'Monk · standing in worship, palms joined · illustration style'},
+{f:'images/card05.jpg?v=6',zh:'亲子（2 人）· 禅尼与小沙弥尼 · 石刻还原风格',en:'Parent and child · a nun and a novice nun · stone-carving style'},
+{f:'images/card06.jpg?v=6',zh:'多人行列（4 人）· 博山炉居中，僧尼紧挨博山炉；博山炉左侧为僧人、信士，右侧为禅尼、信女 · 插画风格',en:'Procession of four · boshan incense burner at the centre, monastics next to it; a monk and a layman on the burner\'s left, a nun and a laywoman on its right · illustration style'}];
+// 第一部分的两组：k 是题号前缀，cards 是 CARDS 里的序号（从 0 起）
+const G={
+S:{cards:[1,2,4],zh:'石刻还原风格的供养人形象',en:'Donor figures in stone-carving style'},
+I:{cards:[0,3,5],zh:'插画风格的供养人形象',en:'Donor figures in illustration style'}};
 const KEY='yg-expert-web-v2'; // 题目已改版，旧版草稿不再沿用
 const LOW=2; // 打 1 或 2 分时必须写原因
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const blank=()=>({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),consent:'',
   info:{code:'',gender:'',age:'',role:'',years:'',seen:[],fam:null,conf:null},
-  A:Object.fromEntries(A.map(a=>[a[0],{s:null,r:''}])),img:{p:[],note:''},O:Object.fromEntries(O.map(o=>[o[0],''])),status:'draft'});
+  A:Object.fromEntries(A.map(a=>[a[0],{s:null,r:''}])),note:{S:'',I:''},coin:Math.random()<.5?'SI':'IS',order:'',O:Object.fromEntries(O.map(o=>[o[0],''])),status:'draft'});
 let lang='zh',S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.A||!S.info||!S.O)S=blank();
@@ -351,12 +344,22 @@ if(!S||!S.A||!S.info||!S.O)S=blank();
  for(const k of Object.keys(S.A))if(!A.some(a=>a[0]===k))delete S.A[k];
  for(const o of O)if(S.O[o[0]]==null)S.O[o[0]]='';
  for(const k of Object.keys(fresh.info))if(!(k in S.info))S.info[k]=fresh.info[k];
- if(!S.img)S.img=fresh.img;}
+ if(!S.note)S.note=fresh.note;if(!S.coin)S.coin=fresh.coin;if(!S.order)S.order='';delete S.img;}
 try{lang=localStorage.getItem(KEY+'-lang')||'zh'}catch(e){}
 const L=()=>T[lang];
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const say=(m,cls='')=>{const el=$('status');el.textContent=m;el.className='status '+cls};
 const isLow=s=>typeof s==='number'&&s<=LOW;
+/* ---- 两组的先后顺序：按参与者编号轮换 ----
+   编号末尾数字为单数（P1、P3…）先看石刻，双数（P2、P4…）先看插画；编号里没有数字时随机。
+   第一部分一旦开始作答，顺序就固定，不再随编号改动。实际顺序记录在 part1_order 列。 */
+const inGrp=k=>A.slice(0,PART1).filter(a=>a[0][0]===k);
+const started=()=>A.slice(0,PART1).some(a=>S.A[a[0]].s!=null)||!!(S.note.S.trim()||S.note.I.trim());
+function setOrder(){ // 返回顺序是否有变化
+  if(S.order&&started())return false;
+  const m=S.info.code.normalize('NFKC').match(/\d+/g),was=S.order;
+  S.order=m?(Number(m[m.length-1])%2?'SI':'IS'):S.coin;return S.order!==was}
+const grpLow=k=>inGrp(k).some(a=>isLow(S.A[a[0]].s));
 
 function scaleHTML(g,val,lo=L().lo,hi=L().hi,na=true){let h='';for(let i=1;i<=5;i++)h+=`<button type="button" data-g="${g}" data-v="${i}" aria-pressed="${val===i}" aria-label="${i}${i===1?' '+lo:i===5?' '+hi:''}">${i}</button>`;
   return `<div class="scale"><span class="end lo">${esc(lo)}</span><div class="pts">${h}</div><span class="end hi">${esc(hi)}</span>${na?`<button type="button" class="na" data-g="${g}" data-v="NA" aria-pressed="${val==='NA'}">${esc(L().na)}</button>`:''}</div>`}
@@ -368,7 +371,7 @@ function matHTML(kind){const t=L();
   return ''}
 function render(){
   const t=L(),zh=lang==='zh';document.documentElement.lang=zh?'zh-CN':'en';document.title=t.title;
-  for(const k of ['title','sub','studyH','info','privacy','code','gender','age','role','years','seen','fam','conf','partB','partBnote','partA','partAnote','openH','openNote','problems'])$('t-'+k).textContent=t[k];
+  for(const k of ['title','sub','studyH','info','privacy','code','gender','age','role','years','seen','fam','conf','partB','partBnote','partA','partAnote','openH','openNote'])$('t-'+k).textContent=t[k];
   $('study').innerHTML=t.study.map(s=>`${s[0]?`<dt>${esc(s[0])}</dt>`:''}<dd>${esc(s[1])}</dd>`).join('');
   $('b-consent').textContent=t.consent;$('b-consent').hidden=!!S.consent;$('t-consented').textContent=S.consent?t.consented:'';
   $('form').hidden=!S.consent;
@@ -381,43 +384,58 @@ function render(){
   $('f-code').value=S.info.code;$('f-code').placeholder=t.codePh;
   $('f-gender').innerHTML=opts(t.genders,S.info.gender);$('f-age').innerHTML=opts(t.ages,S.info.age);$('f-role').innerHTML=opts(t.roles,S.info.role);$('f-years').innerHTML=opts(t.yearsList,S.info.years);
   $('chips-seen').innerHTML=chips('seen',t.seenList,S.info.seen);
-  const item=(a,ai)=>{const v=S.A[a[0]];const low=isLow(v.s);
-    return `${a[3]?matHTML(a[3]):''}<div class="item${low?' low':''}" id="it-${a[0]}"><div class="q">${ai+1}.　${esc(a[zh?1:2])}</div>${scaleHTML(a[0],v.s)}<div class="why"><textarea data-a="${a[0]}" rows="1" placeholder="${esc(low?t.reasonLow:t.reason)}" aria-label="${esc(t.reason)}">${esc(v.r)}</textarea></div></div>`};
-  $('items1').innerHTML=A.slice(0,PART1).map((a,ai)=>item(a,ai)).join('');
-  $('items2').innerHTML=A.slice(PART1).map((a,ai)=>item(a,ai+PART1)).join('');
+  setOrder();renderGroups();
+  $('items2').innerHTML=A.slice(PART1).map((a,ai)=>itemHTML(a,ai+PART1)).join('');
   $('items3').innerHTML=O.map((o,oi)=>`<div class="item"><div class="q">${A.length+oi+1}.　${esc(o[zh?1:2])}</div><textarea data-o="${o[0]}" rows="3" aria-label="${esc(o[zh?1:2])}">${esc(S.O[o[0]])}</textarea></div>`).join('');
-  $('chips-img').innerHTML=chips('img',P.map(p=>p[zh?0:1]),S.img.p);
-  const n=$('f-imgnote');n.value=S.img.note;n.placeholder=t.cardnote;n.setAttribute('aria-label',t.cardnote);
-  $('car-prev').setAttribute('aria-label',t.prev);$('car-next').setAttribute('aria-label',t.next);$('car-hint').textContent=t.zoomHint;
-  $('car-thumbs').innerHTML=CARDS.map((c,i)=>`<button type="button" data-ci="${i}" aria-label="${esc(t.card)} ${i+1}"><img src="${c.f}" alt="" loading="lazy"></button>`).join('');
-  go(cur);
 }
+function itemHTML(a,ai){const t=L(),v=S.A[a[0]],why=ai>=PART1,low=why&&isLow(v.s); // 第一部分每题不单独写原因，每组共用一个文本框
+  return `${a[3]?matHTML(a[3]):''}<div class="item${low?' low':''}" id="it-${a[0]}"><div class="q">${ai+1}.　${esc(a[lang==='zh'?1:2])}</div>${scaleHTML(a[0],v.s)}${why?`<div class="why"><textarea data-a="${a[0]}" rows="1" placeholder="${esc(low?t.reasonLow:t.reason)}" aria-label="${esc(t.reason)}">${esc(v.r)}</textarea></div>`:''}</div>`}
+function renderGroups(){const t=L();let n=0;
+  $('groups').innerHTML=[...S.order].map((k,gi)=>`<div class="card grp" id="grp-${k}"><h3>${esc(t.grp[gi])} · ${esc(G[k][lang])}</h3><div class="cgrid">
+    <div class="car" data-k="${k}">
+      <div class="car-stage"><img class="car-img" alt="" data-zoom="1" tabindex="0">
+        <button type="button" class="car-nav car-prev" data-step="-1" aria-label="${esc(t.prev)}">‹</button>
+        <button type="button" class="car-nav car-next" data-step="1" aria-label="${esc(t.next)}">›</button></div>
+      <p class="car-cap" aria-live="polite"></p><p class="car-hint">${esc(t.zoomHint)}</p>
+      <div class="car-thumbs">${G[k].cards.map((c,i)=>`<button type="button" data-ci="${i}" aria-label="${esc(t.card)} ${i+1}"><img src="${CARDS[c].f}" alt="" loading="lazy"></button>`).join('')}</div>
+    </div>
+    <div class="cbody"><div>${inGrp(k).map(a=>itemHTML(a,n++)).join('')}</div>
+      <div class="gnote" id="gn-${k}"><label for="note-${k}"></label><textarea id="note-${k}" data-note="${k}" rows="3">${esc(S.note[k])}</textarea></div></div>
+  </div></div>`).join('');
+  for(const k of S.order){go(k,cur[k]);noteState(k)}
+}
+// 组内有 1–2 分时，该组文本框变为必填
+function noteState(k){const t=L(),low=grpLow(k),box=$('gn-'+k);box.classList.toggle('low',low);
+  box.querySelector('label').textContent=t.gnote+(low?t.greq:t.gopt);
+  if(!low||S.note[k].trim()){box.classList.remove('missq');box.querySelector('textarea').classList.remove('miss')}}
 /* ---- 轮播 ---- */
-let cur=0;
-function go(i){cur=(i+CARDS.length)%CARDS.length;const c=CARDS[cur],t=L(),img=$('car-img');
-  img.src=c.f;img.alt=`${t.card} ${cur+1}：${c[lang]}`;
-  $('car-cap').innerHTML=`<b>${cur+1} / ${CARDS.length}</b>${esc(c[lang])}`;
-  document.querySelectorAll('#car-thumbs button').forEach((b,j)=>b.setAttribute('aria-current',String(j===cur)));
-  if(!$('lb').hidden&&lbCar){const big=$('lb').querySelector('img');big.src=c.f;big.alt=img.alt}
+const cur={S:0,I:0};
+const carOf=k=>document.querySelector(`.car[data-k="${k}"]`);
+function go(k,i){const list=G[k].cards,car=carOf(k),t=L();cur[k]=(i+list.length)%list.length;const c=CARDS[list[cur[k]]],img=car.querySelector('.car-img');
+  img.src=c.f;img.alt=`${t.card} ${cur[k]+1}：${c[lang]}`;
+  car.querySelector('.car-cap').innerHTML=`<b>${cur[k]+1} / ${list.length}</b>${esc(c[lang])}`;
+  car.querySelectorAll('.car-thumbs button').forEach((b,j)=>b.setAttribute('aria-current',String(j===cur[k])));
+  if(!$('lb').hidden&&lbCar===k){const big=$('lb').querySelector('img');big.src=c.f;big.alt=img.alt}
 }
-$('car-prev').addEventListener('click',()=>go(cur-1));$('car-next').addEventListener('click',()=>go(cur+1));
-let sx=null,swiped=false;$('car-stage').addEventListener('pointerdown',e=>{sx=e.clientX;swiped=false});
-$('car-stage').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40){go(cur+(dx<0?1:-1));swiped=true}});
+let sx=null,swiped=false;
+$('groups').addEventListener('pointerdown',e=>{if(e.target.closest('.car-stage')){sx=e.clientX;swiped=false}});
+$('groups').addEventListener('pointerup',e=>{const st=e.target.closest('.car-stage');if(sx==null||!st){sx=null;return}const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40){const k=st.closest('.car').dataset.k;go(k,cur[k]+(dx<0?1:-1));swiped=true}});
 CARDS.forEach(c=>{const im=new Image();im.src=c.f}); // 预先加载，切换时不用等
 function setScore(g,v){
   const val=v==='NA'?'NA':Number(v);let cv;
   if(g==='fam'||g==='conf'){S.info[g]=S.info[g]===val?null:val;cv=S.info[g]}
   else{const o=S.A[g];o.s=o.s===val?null:val;cv=o.s;
-    const it=$('it-'+g),low=isLow(cv),ta=it.querySelector('textarea');it.classList.toggle('low',low);ta.placeholder=low?L().reasonLow:L().reason;
-    if(!low)ta.classList.remove('miss');
+    if(G[g[0]])noteState(g[0]);
+    else{const it=$('it-'+g),low=isLow(cv),ta=it.querySelector('textarea');it.classList.toggle('low',low);ta.placeholder=low?L().reasonLow:L().reason;
+      if(!low)ta.classList.remove('miss')}
   }
   const btns=document.querySelectorAll(`[data-g="${g}"]`);
   btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(cv))));
   if(cv!=null&&btns[0]){const box=btns[0].closest('.missq');if(box&&!box.querySelector('textarea.miss'))box.classList.remove('missq')}
   keep();
 }
-function toggleChip(name,i,b){
-  const arr=name==='seen'?S.info.seen:S.img.p,only=name==='seen'?SEEN_ONLY:P_NONE,k=arr.indexOf(i);
+function toggleChip(i,b){
+  const arr=S.info.seen,only=SEEN_ONLY,k=arr.indexOf(i);
   if(k>=0)arr.splice(k,1);
   else{if(i===only)arr.length=0;else{const j=arr.indexOf(only);if(j>=0)arr.splice(j,1)}arr.push(i)}
   b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(arr.includes(+x.dataset.i))));
@@ -429,22 +447,24 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#lb')){closeLB();return}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.g){setScore(b.dataset.g,b.dataset.v);return}
-  if(b.dataset.ci!==undefined){go(+b.dataset.ci);return}
-  if(b.dataset.chip){toggleChip(b.dataset.chip,+b.dataset.i,b);return}
+  const car=b.closest('.car');
+  if(car&&b.dataset.ci!==undefined){go(car.dataset.k,+b.dataset.ci);return}
+  if(car&&b.dataset.step){go(car.dataset.k,cur[car.dataset.k]+Number(b.dataset.step));return}
+  if(b.dataset.chip){toggleChip(+b.dataset.i,b);return}
 });
-let lbFrom=null,lbCar=false;
-function openLB(img){const lb=$('lb'),big=lb.querySelector('img');big.src=img.src;big.alt=img.alt;lbFrom=img;lbCar=img.id==='car-img';lb.hidden=false;document.body.style.overflow='hidden';$('lb-close').focus()}
+let lbFrom=null,lbCar=null; // lbCar：放大的是哪一组轮播的图
+function openLB(img){const lb=$('lb'),big=lb.querySelector('img');big.src=img.src;big.alt=img.alt;lbFrom=img;lbCar=img.closest('.car')?.dataset.k||null;lb.hidden=false;document.body.style.overflow='hidden';$('lb-close').focus()}
 function closeLB(){const lb=$('lb');if(lb.hidden)return;lb.hidden=true;document.body.style.overflow='';lbFrom?.focus()}
 document.addEventListener('keydown',e=>{
-  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&((!$('lb').hidden&&lbCar)||($('lb').hidden&&e.target.closest?.('#car')))){e.preventDefault();go(cur+(e.key==='ArrowRight'?1:-1));return}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const k=$('lb').hidden?e.target.closest?.('.car')?.dataset.k:lbCar;if(k){e.preventDefault();go(k,cur[k]+(e.key==='ArrowRight'?1:-1));return}}
   if(e.key==='Escape'){if(!$('dlg').hidden)closeDlg();else closeLB()}
   else if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.zoom){e.preventDefault();openLB(e.target)}});
 document.addEventListener('input',e=>{
   const el=e.target;
-  if(el.id==='f-imgnote')S.img.note=el.value;
+  if(el.dataset.note){S.note[el.dataset.note]=el.value;noteState(el.dataset.note)}
   else if(el.dataset.a){S.A[el.dataset.a].r=el.value;if(el.value.trim()){el.classList.remove('miss');const it=el.closest('.item');if(S.A[el.dataset.a].s!=null)it.classList.remove('missq')}}
   else if(el.dataset.o)S.O[el.dataset.o]=el.value;
-  else if(el.id==='f-code'){S.info.code=el.value.trim();el.classList.remove('miss')}
+  else if(el.id==='f-code'){S.info.code=el.value.trim();el.classList.remove('miss');if(setOrder())renderGroups()}
   else return;keep();
 });
 for(const k of ['gender','age','role','years'])$('f-'+k).addEventListener('change',e=>{S.info[k]=e.target.value;e.target.classList.remove('miss');keep()});
@@ -454,11 +474,11 @@ $('b-consent').addEventListener('click',()=>{S.consent=new Date().toISOString();
 /* ---- 整理成表格行（与 Google 表格的列一一对应） ---- */
 const fmt=v=>v==null?'':v;
 const pick=(list,v)=>v===''||v==null?'':list[+v];
-const HEAD_A=['id','submitted_at','lang','consent_at','participant_code','gender','age','role','years','seen_experience','familiarity','confidence',...A.map(a=>a[0]),...A.map(a=>a[0]+'_reason'),'card_problems','card_note',...O.map(o=>o[0])];
+const HEAD_A=['id','submitted_at','lang','consent_at','participant_code','gender','age','role','years','seen_experience','familiarity','confidence','part1_order',...inGrp('S').map(a=>a[0]),'S_note',...inGrp('I').map(a=>a[0]),'I_note',...A.slice(PART1).map(a=>a[0]),...A.slice(PART1).map(a=>a[0]+'_reason'),...O.map(o=>o[0])];
 const HEAD_B=['id']; // 不再逐张卡片评分，表B 不使用
-function payload(){const z=T.zh,now=new Date().toISOString(),i=S.info;
+function payload(){const z=T.zh,now=new Date().toISOString(),i=S.info,sc=l=>l.map(a=>fmt(S.A[a[0]].s));
   const rowA=[S.id,now,lang,S.consent,i.code,pick(z.genders,i.gender),pick(z.ages,i.age),pick(z.roles,i.role),pick(z.yearsList,i.years),i.seen.slice().sort().map(k=>z.seenList[k]).join('；'),fmt(i.fam),fmt(i.conf),
-    ...A.map(a=>fmt(S.A[a[0]].s)),...A.map(a=>S.A[a[0]].r),S.img.p.slice().sort((x,y)=>x-y).map(p=>P[p][0]).join('；'),S.img.note,...O.map(o=>S.O[o[0]])];
+    S.order==='SI'?'石刻→插画':'插画→石刻',...sc(inGrp('S')),S.note.S,...sc(inGrp('I')),S.note.I,...sc(A.slice(PART1)),...A.slice(PART1).map(a=>S.A[a[0]].r),...O.map(o=>S.O[o[0]])];
   return {id:S.id,headA:HEAD_A,rowA,headB:HEAD_B,rowsB:[]}}
 const cell=v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 const line=r=>r.map(cell).join(',');
@@ -468,7 +488,7 @@ function download(p){
   const name=`云冈专家评分_${(S.info.code||'未填编号').replace(/[\\/:*?"<>|\s]/g,'')}_${stamp}.csv`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
 }
-// 检查必填：基本信息、所有量表、低分原因、卡片问题清单。没填的标红，滚动到第一个。
+// 检查必填：基本信息、所有量表、低分原因（第一部分写在每组的文本框里）。没填的标红，滚动到第一个。
 function validate(){const t=L(),miss=[];let first=null,n=0;
   const mark=el=>{el.classList.add('missq');first=first||el;n++};
   if(!S.info.code){miss.push(t.code);$('f-code').classList.add('miss');first=first||$('f-code')}
@@ -477,10 +497,11 @@ function validate(){const t=L(),miss=[];let first=null,n=0;
   $('err-info').textContent=miss.length?t.needInfo+miss.map(m=>m.replace(/[（(].*$/,'').replace(' *','').replace(/[？?]$/,'')).join(lang==='zh'?'、':'; '):'';
   if(S.info.fam==null)mark($('q-fam'));
   if(S.info.conf==null)mark($('q-conf'));
-  for(const a of A){const v=S.A[a[0]],it=$('it-'+a[0]);
-    if(v.s==null)mark(it);
-    else if(isLow(v.s)&&!v.r.trim()){it.querySelector('textarea').classList.add('miss');mark(it)}}
-  if(!S.img.p.length){$('chips-img').classList.add('missq');mark($('t-problems'))}
+  const needWhy=(box)=>{box.querySelector('textarea').classList.add('miss');mark(box)};
+  for(const k of S.order){for(const a of inGrp(k))if(S.A[a[0]].s==null)mark($('it-'+a[0]));
+    if(grpLow(k)&&!S.note[k].trim())needWhy($('gn-'+k))}
+  for(const a of A.slice(PART1)){const v=S.A[a[0]],it=$('it-'+a[0]);
+    if(v.s==null)mark(it);else if(isLow(v.s)&&!v.r.trim())needWhy(it)}
   if(first){first.scrollIntoView({behavior:'smooth',block:'center'});say(t.missing(n+miss.length),'bad');return false}
   return true}
 
