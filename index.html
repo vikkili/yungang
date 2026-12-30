@@ -236,7 +236,7 @@ const T={
   conf:'您对自己关于云冈供养人知识的把握程度 *',confLo:'完全没有把握',confHi:'非常有把握',
   partB:'第一部分　体验生成的供养人形象',partBnote:'“云冈新愿”系统会根据观众的照片，用 AI 为其生成定制的供养人形象。本部分展示的 6 个形象选自系统的用户使用记录，以观众实际得到的卡片呈现，按风格分为两组，每组 3 张。请先左右切换看完一组的 3 张卡片，再从不同角度对该组形象的历史准确性整体打分。每题必答，无法判断时请选“无法判断”；打 1 分或 2 分时，请在该组的文本框中写明原因。',
   partA:'第二部分　对云冈供养人体验的整体评价',partAnote:'本部分请您对“云冈新愿”数字供养人体验进行整体评价，涉及角色设置、发愿文、讲解内容和展示适用性等方面。每题必答，无法判断时请选“无法判断”；打 1 分或 2 分时，请写明原因。评分题之后还有几个开放问题。',
-  openH:'开放问题',openNote:'请写下您的看法（选填）。',
+  openH:'开放问题',openNote:'请写下您的看法，每题必答；如没有，请填“无”。',
   lo:'非常不同意',hi:'非常同意',na:'无法判断',card:'形象',zoomHint:'点击图片可放大；点两侧箭头、下方缩略图或左右滑动可切换。',prev:'上一张',next:'下一张',close:'关闭',
   grp:['第一组','第二组'],gnote:'请说明打分的原因，或您在这组形象中发现的问题',gopt:'（选填）',greq:'（打了 1 分或 2 分，请写明原因）*',reason:'原因（选填）',reasonLow:'请写明打低分的原因（必填）',
   vowsH:'体验推荐的发愿文',vowsNote:'观众写发愿文时，系统会推荐以下 4 段，并标出出处。',
@@ -262,7 +262,7 @@ const T={
   conf:'How confident are you in your knowledge of the Yungang donor figures? *',confLo:'Not at all confident',confHi:'Very confident',
   partB:'Part 1 · Generated donor figures',partBnote:'The Yungang Xinyuan system uses AI to generate a personalised donor figure from each visitor\'s photo. This part shows six generated donor figures selected from the system\'s user logs, each shown as the card the visitor received. They are grouped by style, three cards per group. Please browse the three cards in a group, then rate that group as a whole on its historical accuracy from several angles. All items are required; choose "Can\'t judge" if you cannot judge. If you give any score of 1 or 2, please explain why in the text box for that group.',
   partA:'Part 2 · The Yungang donor-figure experience as a whole',partAnote:'Please evaluate the Yungang Xinyuan digital donor-figure experience as a whole, covering its roles, vows, explanations and suitability for display. All items are required; choose "Can\'t judge" if you cannot judge. Please give a reason for any score of 1 or 2. A few open questions follow the ratings.',
-  openH:'Open questions',openNote:'Please share your views (optional).',
+  openH:'Open questions',openNote:'Please share your views. All questions are required; if you have nothing to add, please write "None".',
   lo:'Strongly disagree',hi:'Strongly agree',na:'Can\'t judge',card:'Figure',zoomHint:'Click the image to enlarge. Use the arrows, the thumbnails or swipe to switch.',prev:'Previous',next:'Next',close:'Close',
   grp:['Group 1','Group 2'],gnote:'Please explain your ratings, or note any problems you found in this group',gopt:' (optional)',greq:' (required, as you gave a score of 1 or 2) *',reason:'Reason (optional)',reasonLow:'Please explain the low score (required)',
   vowsH:'Vows recommended by the experience',vowsNote:'When visitors write a vow, the system suggests the following four, with their sources (shown in Chinese, as in the experience).',
@@ -276,16 +276,20 @@ const T={
 };
 /* 评分题：编号, 中文, 英文；pre 表示题目前要展示的材料 */
 const A=[
-// 第一部分：S = 石刻还原风格组，I = 插画风格组；两组除第 3 题外题目相同
+// 第一部分：S = 石刻还原风格组，I = 插画风格组；两组除 S3 / I3（风格）外题目相同
 ['S1','服饰、冠帽与云冈北魏供养人造像相符','The clothing and headwear match those of Yungang donor figures.'],
-['S2','手势、姿势和持物都有造像依据','The gestures, postures and held objects are supported by surviving sculptures.'],
+['S2a','手势有造像依据','The gestures are supported by surviving sculptures.'],
+['S2b','姿势有造像依据','The postures are supported by surviving sculptures.'],
 ['S3','整体风格符合云冈石窟造像的风格','The overall style is consistent with that of the Yungang Grottoes sculptures.'],
-['S4','图像中没有明显的时代错误，也没有张冠李戴（如把其他角色或别处造像的服饰、持物用在这里）','The images contain no obvious anachronisms or misplaced elements (e.g., clothing or held objects that belong to another role or to sculptures elsewhere).'],
+['S4a','图像中没有明显的时代错误（如出现北魏以后才有的服饰或器物）','The images contain no obvious anachronisms (e.g., clothing or objects that appeared only after the Northern Wei period).'],
+['S4b','图像中没有误用不属于该人物的元素（如其他身份人物或其他石窟造像的服饰、器物）','The images contain no elements that do not belong to the figure shown (e.g., clothing or objects from a figure of another role or from another grotto site).'],
 ['S5','图像对供养人及其历史文化语境是尊重的','The images treat donor figures and their historical and cultural context with respect.'],
 ['I1','服饰、冠帽与云冈北魏供养人造像相符','The clothing and headwear match those of Yungang donor figures.'],
-['I2','手势、姿势和持物都有造像依据','The gestures, postures and held objects are supported by surviving sculptures.'],
+['I2a','手势有造像依据','The gestures are supported by surviving sculptures.'],
+['I2b','姿势有造像依据','The postures are supported by surviving sculptures.'],
 ['I3','虽以绘画表现，整体造型仍符合云冈供养人造像的形制','Although drawn, the figures are faithful in overall form to Yungang donor sculptures.'],
-['I4','图像中没有明显的时代错误，也没有张冠李戴（如把其他角色或别处造像的服饰、持物用在这里）','The images contain no obvious anachronisms or misplaced elements (e.g., clothing or held objects that belong to another role or to sculptures elsewhere).'],
+['I4a','图像中没有明显的时代错误（如出现北魏以后才有的服饰或器物）','The images contain no obvious anachronisms (e.g., clothing or objects that appeared only after the Northern Wei period).'],
+['I4b','图像中没有误用不属于该人物的元素（如其他身份人物或其他石窟造像的服饰、器物）','The images contain no elements that do not belong to the figure shown (e.g., clothing or objects from a figure of another role or from another grotto site).'],
 ['I5','图像对供养人及其历史文化语境是尊重的','The images treat donor figures and their historical and cultural context with respect.'],
 // 第二部分：针对整个体验
 ['A6','体验提供的角色（信女、信士、禅尼、僧人，以及儿童角色小沙弥、小沙弥尼）是对供养人身份的合理概括','The available roles (laywoman, layman, nun and monk, plus novice monk and novice nun for children) are a reasonable representation of donor identities.'],
@@ -302,7 +306,7 @@ const A=[
 ['A17','以观众照片为依据生成供养人形象，这一做法与历史准确性并不冲突','Basing the donor figure on the visitor\'s photo is compatible with historical accuracy.'],
 ['A18','我愿意向同行推荐云冈供养人体验','I would recommend the Yungang donor-figure experience to colleagues.'],
 ['A19','我愿意向所在机构推荐云冈供养人体验','I would recommend the Yungang donor-figure experience to my institution.']];
-const PART1=10; // 前 10 题是第一部分（两组各 5 题），其余是第二部分
+const PART1=14; // 前 14 题是第一部分（两组各 7 题），其余是第二部分
 // 开放问题
 const O=[
 ['O1','您认为云冈供养人体验最突出的优点是什么？','What is the strongest aspect of the experience?'],
@@ -386,7 +390,7 @@ function render(){
   $('chips-seen').innerHTML=chips('seen',t.seenList,S.info.seen);
   setOrder();renderGroups();
   $('items2').innerHTML=A.slice(PART1).map((a,ai)=>itemHTML(a,ai+PART1)).join('');
-  $('items3').innerHTML=O.map((o,oi)=>`<div class="item"><div class="q">${A.length+oi+1}.　${esc(o[zh?1:2])}</div><textarea data-o="${o[0]}" rows="3" aria-label="${esc(o[zh?1:2])}">${esc(S.O[o[0]])}</textarea></div>`).join('');
+  $('items3').innerHTML=O.map((o,oi)=>`<div class="item" id="it-${o[0]}"><div class="q">${A.length+oi+1}.　${esc(o[zh?1:2])}</div><textarea data-o="${o[0]}" rows="3" aria-label="${esc(o[zh?1:2])}">${esc(S.O[o[0]])}</textarea></div>`).join('');
 }
 function itemHTML(a,ai){const t=L(),v=S.A[a[0]],why=ai>=PART1,low=why&&isLow(v.s); // 第一部分每题不单独写原因，每组共用一个文本框
   return `${a[3]?matHTML(a[3]):''}<div class="item${low?' low':''}" id="it-${a[0]}"><div class="q">${ai+1}.　${esc(a[lang==='zh'?1:2])}</div>${scaleHTML(a[0],v.s)}${why?`<div class="why"><textarea data-a="${a[0]}" rows="1" placeholder="${esc(low?t.reasonLow:t.reason)}" aria-label="${esc(t.reason)}">${esc(v.r)}</textarea></div>`:''}</div>`}
@@ -463,7 +467,7 @@ document.addEventListener('input',e=>{
   const el=e.target;
   if(el.dataset.note){S.note[el.dataset.note]=el.value;noteState(el.dataset.note)}
   else if(el.dataset.a){S.A[el.dataset.a].r=el.value;if(el.value.trim()){el.classList.remove('miss');const it=el.closest('.item');if(S.A[el.dataset.a].s!=null)it.classList.remove('missq')}}
-  else if(el.dataset.o)S.O[el.dataset.o]=el.value;
+  else if(el.dataset.o){S.O[el.dataset.o]=el.value;if(el.value.trim()){el.classList.remove('miss');el.closest('.item').classList.remove('missq')}}
   else if(el.id==='f-code'){S.info.code=el.value.trim();el.classList.remove('miss');if(setOrder())renderGroups()}
   else return;keep();
 });
@@ -488,7 +492,7 @@ function download(p){
   const name=`云冈专家评分_${(S.info.code||'未填编号').replace(/[\\/:*?"<>|\s]/g,'')}_${stamp}.csv`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
 }
-// 检查必填：基本信息、所有量表、低分原因（第一部分写在每组的文本框里）。没填的标红，滚动到第一个。
+// 检查必填：基本信息、所有量表、低分原因（第一部分写在每组的文本框里）、开放题。没填的标红，滚动到第一个。
 function validate(){const t=L(),miss=[];let first=null,n=0;
   const mark=el=>{el.classList.add('missq');first=first||el;n++};
   if(!S.info.code){miss.push(t.code);$('f-code').classList.add('miss');first=first||$('f-code')}
@@ -502,6 +506,7 @@ function validate(){const t=L(),miss=[];let first=null,n=0;
     if(grpLow(k)&&!S.note[k].trim())needWhy($('gn-'+k))}
   for(const a of A.slice(PART1)){const v=S.A[a[0]],it=$('it-'+a[0]);
     if(v.s==null)mark(it);else if(isLow(v.s)&&!v.r.trim())needWhy(it)}
+  for(const o of O)if(!S.O[o[0]].trim())needWhy($('it-'+o[0]));
   if(first){first.scrollIntoView({behavior:'smooth',block:'center'});say(t.missing(n+miss.length),'bad');return false}
   return true}
 
