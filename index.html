@@ -234,7 +234,7 @@ const T={
   seen:'您是通过什么方式了解云冈供养人体验的？（可多选）*',seenList:['在展览现场亲自体验过','在自己的设备上试用过','看过观众使用','只通过本问卷了解'],
   fam:'您对云冈供养人的熟悉程度 *',famLo:'完全不熟悉',famHi:'非常熟悉',
   conf:'您对自己关于云冈供养人知识的把握程度 *',confLo:'完全没有把握',confHi:'非常有把握',
-  partB:'第一部分　体验生成的供养人形象',partBnote:'“云冈新愿”系统会根据观众的照片，用 AI 为其生成定制的供养人形象。本部分展示的 6 个形象选自系统的用户使用记录，以观众实际得到的卡片呈现，按风格分为两组，每组 3 张。请先左右切换看完一组的 3 张卡片，再从不同角度对该组形象的历史准确性整体打分。每题必答，无法判断时请选“无法判断”；打 1 分或 2 分时，请在该组的文本框中写明原因。',
+  partB:'第一部分　体验生成的供养人形象',partBnote:'“云冈新愿”系统会根据观众的照片，用 AI 为其生成定制的供养人形象。本部分展示的 10 个形象选自系统的用户使用记录，以观众实际得到的卡片呈现，按风格分为两组，每组 5 张。请先左右切换看完一组的 5 张卡片，再从不同角度对该组形象的历史准确性整体打分。每题必答，无法判断时请选“无法判断”；打 1 分或 2 分时，请在该组的文本框中写明原因。',
   partA:'第二部分　对云冈供养人体验的整体评价',partAnote:'本部分请您对“云冈新愿”数字供养人体验进行整体评价，涉及角色设置、发愿文、讲解内容和展示适用性等方面。每题必答，无法判断时请选“无法判断”；打 1 分或 2 分时，请写明原因。评分题之后还有几个开放问题。',
   openH:'开放问题',openNote:'请写下您的看法，每题必答；如没有，请填“无”。',
   lo:'非常不同意',hi:'非常同意',na:'无法判断',card:'形象',zoomHint:'点击图片可放大；点两侧箭头、下方缩略图或左右滑动可切换。',prev:'上一张',next:'下一张',close:'关闭',
@@ -260,7 +260,7 @@ const T={
   seen:'How have you seen the Yungang donor-figure experience? (choose all that apply) *',seenList:['Used it myself at the exhibition','Tried it on my own device','Watched visitors use it','Only through this form'],
   fam:'How familiar are you with the Yungang donor figures? *',famLo:'Not at all familiar',famHi:'Very familiar',
   conf:'How confident are you in your knowledge of the Yungang donor figures? *',confLo:'Not at all confident',confHi:'Very confident',
-  partB:'Part 1 · Generated donor figures',partBnote:'The Yungang Xinyuan system uses AI to generate a personalised donor figure from each visitor\'s photo. This part shows six generated donor figures selected from the system\'s user logs, each shown as the card the visitor received. They are grouped by style, three cards per group. Please browse the three cards in a group, then rate that group as a whole on its historical accuracy from several angles. All items are required; choose "Can\'t judge" if you cannot judge. If you give any score of 1 or 2, please explain why in the text box for that group.',
+  partB:'Part 1 · Generated donor figures',partBnote:'The Yungang Xinyuan system uses AI to generate a personalised donor figure from each visitor\'s photo. This part shows ten generated donor figures selected from the system\'s user logs, each shown as the card the visitor received. They are grouped by style, five cards per group. Please browse the five cards in a group, then rate that group as a whole on its historical accuracy from several angles. All items are required; choose "Can\'t judge" if you cannot judge. If you give any score of 1 or 2, please explain why in the text box for that group.',
   partA:'Part 2 · The Yungang donor-figure experience as a whole',partAnote:'Please evaluate the Yungang Xinyuan digital donor-figure experience as a whole, covering its roles, vows, explanations and suitability for display. All items are required; choose "Can\'t judge" if you cannot judge. Please give a reason for any score of 1 or 2. A few open questions follow the ratings.',
   openH:'Open questions',openNote:'Please share your views. All questions are required; if you have nothing to add, please write "None".',
   lo:'Strongly disagree',hi:'Strongly agree',na:'Can\'t judge',card:'Figure',zoomHint:'Click the image to enlarge. Use the arrows, the thumbnails or swipe to switch.',prev:'Previous',next:'Next',close:'Close',
@@ -323,15 +323,19 @@ const SHOTS=['images/ui1.jpg','images/ui2.jpg?v=2','images/ui3.jpg'];
 // 体验生成的供养人形象（以卡片呈现）：图片文件, 中文标注, 英文标注
 const CARDS=[
 {f:'images/card01.jpg?v=6',zh:'信女 · 双膝跪地，腹前合十 · 插画风格',en:'Laywoman · kneeling, palms joined · illustration style'},
-{f:'images/card02.jpg?v=6',zh:'信士 · 站立参拜，腹前拢手 · 石刻还原风格',en:'Layman · standing in worship, hands folded at the abdomen · stone-carving style'},
+{f:'images/card02.jpg?v=7',zh:'信士 · 双膝跪地，腹前拢手 · 石刻还原风格',en:'Layman · kneeling, hands folded at the abdomen · stone-carving style'},
 {f:'images/card03.jpg?v=6',zh:'禅尼 · 站立参拜，手托香炉 · 石刻还原风格',en:'Nun · standing in worship, holding an incense burner · stone-carving style'},
 {f:'images/card04.jpg?v=6',zh:'僧人 · 站立参拜，腹前合十 · 插画风格',en:'Monk · standing in worship, palms joined · illustration style'},
 {f:'images/card05.jpg?v=6',zh:'亲子（2 人）· 禅尼与小沙弥尼 · 石刻还原风格',en:'Parent and child · a nun and a novice nun · stone-carving style'},
-{f:'images/card06.jpg?v=6',zh:'多人行列（4 人）· 博山炉居中，僧尼紧挨博山炉；博山炉左侧为僧人、信士，右侧为禅尼、信女 · 插画风格',en:'Procession of four · boshan incense burner at the centre, monastics next to it; a monk and a layman on the burner\'s left, a nun and a laywoman on its right · illustration style'}];
+{f:'images/card06.jpg?v=6',zh:'多人行列（4 人）· 博山炉居中，僧尼紧挨博山炉；博山炉左侧为僧人、信士，右侧为禅尼、信女 · 插画风格',en:'Procession of four · boshan incense burner at the centre, monastics next to it; a monk and a layman on the burner\'s left, a nun and a laywoman on its right · illustration style'},
+{f:'images/card07.jpg?v=7',zh:'信士 · 站立参拜，腹前拢手 · 插画风格',en:'Layman · standing in worship, hands folded at the abdomen · illustration style'},
+{f:'images/card08.jpg?v=7',zh:'亲子（2 人）· 信女与小沙弥 · 插画风格',en:'Parent and child · a laywoman and a novice monk · illustration style'},
+{f:'images/card09.jpg?v=7',zh:'信女 · 站立参拜，腹前合十 · 石刻还原风格',en:'Laywoman · standing in worship, palms joined · stone-carving style'},
+{f:'images/card10.jpg?v=7',zh:'多人行列（4 人）· 博山炉居中，僧尼紧挨博山炉；博山炉左侧为僧人、信士，右侧为禅尼、信女 · 石刻还原风格',en:'Procession of four · boshan incense burner at the centre, monastics next to it; a monk and a layman on the burner\'s left, a nun and a laywoman on its right · stone-carving style'}];
 // 第一部分的两组：k 是题号前缀，cards 是 CARDS 里的序号（从 0 起）
 const G={
-S:{cards:[1,2,4],zh:'石刻还原风格的供养人形象',en:'Donor figures in stone-carving style'},
-I:{cards:[0,3,5],zh:'插画风格的供养人形象',en:'Donor figures in illustration style'}};
+S:{cards:[8,1,2,4,9],zh:'石刻还原风格的供养人形象',en:'Donor figures in stone-carving style'},
+I:{cards:[0,6,3,7,5],zh:'插画风格的供养人形象',en:'Donor figures in illustration style'}};
 const KEY='yg-expert-web-v2'; // 题目已改版，旧版草稿不再沿用
 const LOW=2; // 打 1 或 2 分时必须写原因
 const $=id=>document.getElementById(id);
